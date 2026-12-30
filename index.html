@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>作品索引 · 做过的东西都在这里</title>
+  <meta name="description" content="一个可以随手打开的作品索引：招投标工作台、简历模板、岗位清单、学习演示和一点小玩意。">
+  <style>
+    :root {
+      --paper: #f4efe4;
+      --card: #fffdf8;
+      --ink: #15251f;
+      --muted: #5d6d65;
+      --line: rgba(21, 37, 31, .14);
+      --green: #124f3f;
+      --green-2: #0b3a2f;
+      --orange: #c55f35;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", "SimSun", serif;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      --radius: 22px;
+      --shadow: 0 24px 70px rgba(26, 39, 32, .11);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 8% 2%, rgba(255, 255, 255, .8), transparent 28%),
+        radial-gradient(circle at 94% 0%, rgba(226, 170, 95, .2), transparent 26%),
+        linear-gradient(180deg, rgba(255, 255, 255, .14), transparent 38%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    ::selection { background: #f0c878; color: #1b2a23; }
+    :focus-visible { outline: 3px solid rgba(18, 79, 63, .5); outline-offset: 4px; border-radius: 6px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+    .skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: #fff; }
+    .skip:focus { top: 12px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(244, 239, 228, .86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(21, 37, 31, .09);
+    }
+    .topbar .wrap { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 700; letter-spacing: .06em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--green); color: #fdf7ea; font-family: var(--serif); font-size: 21px; transform: rotate(-4deg); }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .16em; }
+    .nav { display: flex; align-items: center; gap: 30px; font-size: 14px; color: var(--muted); }
+    .nav a { padding: 8px 0; }
+    .nav a:hover { color: var(--ink); }
+
+    .hero {
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr);
+      gap: clamp(32px, 6vw, 84px); align-items: center;
+      padding: clamp(58px, 8vw, 108px) 0 clamp(50px, 6vw, 78px);
+    }
+    .eyebrow {
+      margin: 0 0 22px; display: flex; align-items: center; gap: 10px;
+      color: var(--orange); font-size: 11px; font-weight: 700; letter-spacing: .18em;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+    h1 { margin: 0; font-family: var(--serif); font-size: clamp(52px, 7vw, 92px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; }
+    .accent { position: relative; display: inline-block; z-index: 0; color: var(--green); font-style: normal; white-space: nowrap; }
+    .accent::after {
+      content: ""; position: absolute; left: -.04em; right: -.04em; bottom: .04em; height: .19em; z-index: -1;
+      background: linear-gradient(90deg, #e6b665, #f4d389); border-radius: 99px; transform: rotate(-1.2deg); opacity: .8;
+    }
+    .hero .lede { margin: 30px 0 0; max-width: 36em; color: var(--muted); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.95; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 46px; padding: 0 22px; border: 1px solid var(--line); border-radius: 999px;
+      background: transparent; color: var(--ink); font-size: 14px; cursor: pointer;
+      transition: transform .25s, background-color .25s, border-color .25s, box-shadow .25s;
+    }
+    .btn:hover { background: rgba(255, 253, 248, .75); border-color: rgba(21, 37, 31, .3); transform: translateY(-2px); }
+    .btn-primary { background: var(--green); border-color: var(--green); color: #fffaf0; box-shadow: 0 8px 24px rgba(18, 79, 63, .22); }
+    .btn-primary:hover { background: var(--green-2); border-color: var(--green-2); }
+    .btn .arrow { font-size: 17px; transition: transform .25s; }
+    .btn:hover .arrow { transform: translate(3px, -2px); }
+    .stats { display: flex; flex-wrap: wrap; gap: 26px 42px; margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .stat strong { display: block; font-family: var(--serif); font-size: 29px; font-weight: 600; line-height: 1; }
+    .stat span { display: block; margin-top: 9px; color: var(--muted); font-size: 12px; letter-spacing: .04em; }
+
+    .hero-art { position: relative; display: grid; place-items: center; min-height: 500px; }
+    .hero-art::before {
+      content: ""; position: absolute; left: 50%; top: 50%; width: min(410px, 100%); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 30% 24%, #f2d99c 0, #e1b566 48%, #ca954d 100%);
+      box-shadow: inset -22px -32px 60px rgba(123, 72, 25, .14);
+    }
+    .hero-art::after { content: ""; position: absolute; left: 50%; top: 50%; width: min(458px, 100%); aspect-ratio: 1; border: 1px dashed rgba(21, 37, 31, .22); border-radius: 50%; transform: translate(-50%, -50%) rotate(-12deg); }
+    .deck { position: relative; z-index: 1; width: min(352px, 77vw); aspect-ratio: .78; }
+    .sheet { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; padding: 28px 28px; box-shadow: var(--shadow); }
+    .sheet-back { transform: translate(25px, -24px) rotate(7deg); background: #f5e3ae; color: #4d462f; }
+    .sheet-mid { transform: translate(-22px, 24px) rotate(-7deg); background: #bed5ce; color: #1d4a3f; }
+    .sheet-back > span, .sheet-mid > span { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+    .sheet-back > b, .sheet-mid > b { position: absolute; right: 16px; bottom: -44px; font-family: var(--serif); font-size: 155px; font-weight: 700; line-height: 1; opacity: .17; }
+    .sheet-front {
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform: rotate(1.5deg); border: 1px solid rgba(255, 255, 255, .2);
+      background: linear-gradient(155deg, #0f4338, #1c5948 55%, #2f735c); color: #fdf8ec;
+    }
+    .sheet-front::before { content: ""; position: absolute; right: -82px; top: -74px; width: 250px; height: 250px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 0 0 32px rgba(255, 255, 255, .04), 0 0 0 64px rgba(255, 255, 255, .035); }
+    .sheet-front::after { content: ""; position: absolute; left: -70px; bottom: -120px; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(232, 191, 114, .4), transparent 68%); }
+    .sheet-front > * { position: relative; z-index: 1; }
+    .sheet-top { display: flex; align-items: center; justify-content: space-between; color: rgba(253, 248, 236, .7); font-size: 11px; letter-spacing: .06em; }
+    .sheet-pill { padding: 6px 12px; border: 1px solid rgba(253, 248, 236, .32); border-radius: 999px; color: #ffe9b5; }
+    .sheet-kicker { display: block; color: #e7cd93; font-size: 12px; letter-spacing: .12em; }
+    .sheet-front h2 { margin: 12px 0 0; color: #fffaf0; font-family: var(--serif); font-size: clamp(38px, 4vw, 49px); font-weight: 600; line-height: 1.22; letter-spacing: -.02em; }
+    .sheet-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .16); color: rgba(253, 248, 236, .72); font-size: 12px; }
+    .sheet-arrow { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; color: #fff; font-size: 20px; }
+
+    .collection { padding-top: 24px; }
+    .collection-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 26px; }
+    .collection-head .eyebrow { margin-bottom: 12px; }
+    h2.section-title { margin: 0; font-family: var(--serif); font-size: clamp(34px, 4.3vw, 50px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; }
+    .section-note { max-width: 32em; margin: 0 0 5px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .searchbox { position: relative; width: min(322px, 100%); }
+    .searchbox input {
+      width: 100%; height: 46px; padding: 0 44px 0 42px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255, 253, 248, .66); color: var(--ink); font-size: 14px; outline: none;
+      transition: border-color .2s, box-shadow .2s, background-color .2s;
+    }
+    .searchbox input::placeholder { color: #7d8c84; }
+    .searchbox input:focus { border-color: var(--green); background: var(--card); box-shadow: 0 0 0 4px rgba(18, 79, 63, .1); }
+    .search-icon { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-clear { position: absolute; right: 11px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); border: 0; border-radius: 50%; background: rgba(21, 37, 31, .08); color: var(--ink); cursor: pointer; font-size: 18px; line-height: 1; }
+    .search-clear:hover { background: rgba(21, 37, 31, .15); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 18px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid var(--line);
+      border-radius: 999px; background: transparent; color: var(--ink); font-size: 13px; cursor: pointer;
+      transition: background-color .2s, border-color .2s, color .2s, transform .2s;
+    }
+    .chip:hover { background: rgba(255, 253, 248, .75); border-color: rgba(21, 37, 31, .3); transform: translateY(-1px); }
+    .chip .n { color: inherit; opacity: .55; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fbf6e8; }
+    .result-line { min-height: 1.6em; margin: 0 0 25px; color: var(--muted); font-size: 13px; }
+
+    .group { margin: 0 0 48px; }
+    .group-head { display: flex; align-items: baseline; gap: 13px; margin-bottom: 17px; }
+    .group-head h3 { margin: 0; font-family: var(--serif); font-size: 25px; font-weight: 600; line-height: 1.3; }
+    .group-count { color: var(--muted); font-size: 12px; letter-spacing: .06em; white-space: nowrap; }
+    .group-rule { flex: 1; height: 1px; background: var(--line); }
+    .group-note { color: var(--muted); font-size: 12px; letter-spacing: .03em; white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 20px; }
+    .card {
+      display: flex; flex-direction: column; min-height: 100%; overflow: hidden; border: 1px solid rgba(21, 37, 31, .1);
+      border-radius: var(--radius); background: var(--card);
+      transition: transform .3s, box-shadow .3s, border-color .3s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(21, 37, 31, .2); box-shadow: 0 18px 44px rgba(20, 35, 28, .12); }
+    .cover { position: relative; height: 128px; overflow: hidden; color: #fffaf0; isolation: isolate; }
+    .cover::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background-image: linear-gradient(rgba(255, 255, 255, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .1) 1px, transparent 1px);
+      background-size: 27px 27px; mask-image: linear-gradient(90deg, #000, transparent 82%);
+    }
+    .cover::after { content: ""; position: absolute; right: -36px; top: -56px; width: 160px; height: 160px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 50%; box-shadow: 0 0 0 22px rgba(255, 255, 255, .045); z-index: -1; }
+    .c-work { background: linear-gradient(135deg, #0f4035, #2d6b55); }
+    .c-resume { background: linear-gradient(135deg, #22425d, #4e7c93); }
+    .c-jobs { background: linear-gradient(135deg, #815025, #c48749); }
+    .c-learn { background: linear-gradient(135deg, #3d3366, #7866a3); }
+    .c-misc { background: linear-gradient(135deg, #683b42, #a36b60); }
+    .cover-kicker { position: absolute; top: 20px; left: 20px; max-width: 74%; color: rgba(255, 252, 244, .92); font-size: 11px; font-weight: 600; letter-spacing: .08em; }
+    .cover-num { position: absolute; left: 20px; bottom: 16px; color: rgba(255, 252, 244, .66); font-size: 10px; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+    .cover-glyph { position: absolute; right: 16px; bottom: -26px; color: rgba(255, 255, 255, .17); font-family: var(--serif); font-size: 108px; font-weight: 700; line-height: 1; user-select: none; }
+    .card-body { display: flex; flex: 1; flex-direction: column; padding: 17px 20px 19px; }
+    .card-meta { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--muted); font-size: 11px; letter-spacing: .03em; }
+    .card-cat { color: var(--green); font-weight: 700; }
+    .card-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .card h4 { margin: 0 0 8px; font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.42; letter-spacing: -.01em; }
+    .card p { flex: 1; margin: 0 0 17px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 13px; border-top: 1px solid rgba(21, 37, 31, .08); font-size: 12px; }
+    .tags { overflow: hidden; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+    .go { display: inline-flex; align-items: center; gap: 5px; color: var(--green); font-weight: 700; white-space: nowrap; }
+    .go .arr { display: inline-block; transition: transform .2s; }
+    .card:hover .go .arr { transform: translate(3px, -3px); }
+
+    .empty { padding: 58px 24px; border: 1px dashed rgba(21, 37, 31, .25); border-radius: 24px; text-align: center; }
+    .empty strong { display: block; margin-bottom: 8px; font-family: var(--serif); font-size: 27px; font-weight: 600; }
+    .empty p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+
+    .about { padding: 16px 0 86px; }
+    .about-panel {
+      position: relative; overflow: hidden; display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(26px, 5vw, 64px);
+      padding: clamp(32px, 5vw, 58px); border-radius: 30px; background: var(--ink); color: var(--paper);
+    }
+    .about-panel::after { content: ""; position: absolute; right: -120px; bottom: -170px; width: 430px; height: 430px; border: 1px solid rgba(244, 239, 228, .12); border-radius: 50%; box-shadow: 0 0 0 38px rgba(244, 239, 228, .035), 0 0 0 78px rgba(244, 239, 228, .025); pointer-events: none; }
+    .about-panel > * { position: relative; z-index: 1; }
+    .about-kicker { margin: 0 0 15px; color: #e6be77; font-size: 11px; font-weight: 700; letter-spacing: .18em; }
+    .about-panel h2 { margin: 0; color: #fffaf0; font-family: var(--serif); font-size: clamp(32px, 4vw, 46px); font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
+    .about-copy p { margin: 0 0 13px; color: rgba(244, 239, 228, .77); font-size: 14px; line-height: 1.95; }
+    .about-copy p:last-child { margin-bottom: 0; }
+    .about-copy strong { color: #fff1cf; font-weight: 600; }
+    .repo-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: #f0d294; font-size: 13px; font-weight: 600; border-bottom: 1px solid rgba(240, 210, 148, .45); }
+    .repo-link:hover { color: #fff3d2; }
+
+    .site-footer { padding: 26px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .footer-inner p { margin: 0; }
+    .to-top { color: var(--ink); font-weight: 600; }
+    .to-top:hover { color: var(--green); }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; }
+      .hero-art { min-height: 430px; width: min(430px, 100%); margin: 0 auto; overflow: hidden; }
+      .hero .lede { max-width: 40em; }
+      .about-panel { grid-template-columns: 1fr; gap: 24px; }
+      .group-note { display: none; }
+    }
+    @media (max-width: 640px) {
+      .wrap { width: min(100% - 32px, 1160px); }
+      .topbar .wrap { min-height: 64px; }
+      .nav { gap: 16px; font-size: 13px; }
+      .nav a:first-child { display: none; }
+      .brand small { display: none; }
+      .hero { padding-top: 44px; }
+      .hero-art { min-height: 384px; }
+      .sheet { padding: 24px 24px; }
+      .sheet-front h2 { font-size: 39px; }
+      .hero .lede { margin-top: 22px; }
+      .stats { gap: 20px 28px; margin-top: 36px; }
+      .stat strong { font-size: 25px; }
+      .searchbox { width: 100%; }
+      .searchbox input { height: 48px; font-size: 16px; }
+      .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+      .chips::-webkit-scrollbar { display: none; }
+      .chip { flex: 0 0 auto; }
+      .grid { grid-template-columns: 1fr; }
+      .cover { height: 132px; }
+      .card h4 { font-size: 22px; }
+      .card p { font-size: 14px; }
+      .group { margin-bottom: 38px; }
+      .group-head h3 { font-size: 23px; }
+      .about { padding-bottom: 58px; }
+      .about-panel { border-radius: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#collection">跳到全部作品</a>
+
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="作品索引首页">
+        <span class="brand-mark" aria-hidden="true">集</span>
+        <span>作品索引<small>Z · HTML WORKS</small></span>
+      </a>
+      <nav class="nav" aria-label="页面导航">
+        <a href="#collection">全部作品</a>
+        <a href="#about">公开版说明</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">作品索引 · 2026</p>
+        <h1 id="hero-title">做过的东西，<br><span class="accent">都在这里。</span></h1>
+        <p class="lede">工作台、简历模板、岗位清单、学习笔记，还有一些小玩意。全部是独立网页，点开就能用。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#collection">浏览全部作品 <span class="arrow" aria-hidden="true">↓</span></a>
+          <button class="btn" type="button" id="randomOpen">随便打开一个 <span class="arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <div class="stats" aria-label="作品概览">
+          <div class="stat"><strong id="statTotal">27</strong><span>个页面 · 点开就能用</span></div>
+          <div class="stat"><strong id="statCats">5</strong><span>个分类 · 按想法来挑</span></div>
+          <div class="stat"><strong>本地</strong><span>数据只留在你的浏览器</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="deck">
+          <div class="sheet sheet-back"><span>模板</span><b>简</b></div>
+          <div class="sheet sheet-mid"><span>学习笔记</span><b>G</b></div>
+          <div class="sheet sheet-front">
+            <div class="sheet-top"><span class="sheet-pill">本期推荐</span><span>01 / 27</span></div>
+            <div>
+              <span class="sheet-kicker">招投标 · AI 工作台</span>
+              <h2>招投标<br>个人工作台</h2>
+            </div>
+            <div class="sheet-foot"><span>从读到投，从投到归档</span><span class="sheet-arrow">↗</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection" class="collection wrap" aria-labelledby="collection-title">
+      <div class="collection-head">
+        <div>
+          <p class="eyebrow">全部作品</p>
+          <h2 class="section-title" id="collection-title">挑一个顺手的，打开看看。</h2>
+        </div>
+        <p class="section-note">按分类浏览，或者搜一个关键词——岗位、城市、模板都可以找。</p>
+      </div>
+
+      <div class="searchbox">
+        <label for="q" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">搜索作品</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.2 4.2" stroke-linecap="round"></path></svg>
+        <input id="q" type="search" placeholder="搜一搜：岗位、城市、简历、GitHub…" autocomplete="off" spellcheck="false">
+        <button class="search-clear" type="button" id="clearSearch" aria-label="清空搜索" hidden>×</button>
+      </div>
+
+      <div class="chips" id="filters" role="group" aria-label="按分类筛选"></div>
+      <p class="result-line" id="resultLine" role="status" aria-live="polite"></p>
+      <div id="groups"></div>
+      <div class="empty" id="emptyState" hidden>
+        <strong>这里暂时没有匹配的页面</strong>
+        <p>换个短一点的关键词，或者回到全部分类再看看。</p>
+        <button class="btn btn-primary" type="button" id="resetFilter">看看全部作品</button>
+      </div>
+    </section>
+
+    <section id="about" class="about wrap" aria-labelledby="about-title">
+      <div class="about-panel">
+        <div>
+          <p class="about-kicker">公开版说明</p>
+          <h2 id="about-title">关于这份<br>作品索引</h2>
+        </div>
+        <div class="about-copy">
+          <p>这里收的是可以公开分享的<strong>通用工具、模板和学习笔记</strong>。带真实姓名、电话、邮箱、投递记录的简历与求职报告没有放进来。</p>
+          <p>每个页面都是独立的静态网页，目录页也不依赖外部字体或框架；需要保存的数据只留在浏览器本地。原页面内容未改动。</p>
+          <p>部分健康工具仅供日常自我管理参考，不替代医生或营养师的专业建议。</p>
+          <a class="repo-link" href="https://github.com/zzt5187440/zzt-html-works" target="_blank" rel="noopener">在 GitHub 看这个公开仓库 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 个人作品索引 · 公开版</p>
+      <p>27 个页面，慢慢看。 <a class="to-top" href="#top">回到顶部 ↑</a></p>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const categories = {
+      work:   { label: "工作台与工具", note: "拿来就能用", mark: "工" },
+      resume: { label: "简历模板",     note: "换成你的经历", mark: "简" },
+      jobs:   { label: "岗位清单",     note: "按城市和匹配度找", mark: "岗" },
+      learn:  { label: "学习演示",     note: "从零补一节", mark: "学" },
+      misc:   { label: "效率与灵感",   note: "换个脑子", mark: "集" }
+    };
+
+    const works = [
+      { href: "pages/bid-workbench.html", cat: "work", glyph: "投", date: "2026-12-29", kicker: "招投标 · AI 工作台", title: "招投标个人工作台", tags: "投标项目 / 全流程 / AI 提示词", desc: "从招标文件解读、投标策划到复盘归档的招投标全流程工作台，内置 AI 提示词模板与自检清单。" },
+      { href: "pages/weight-self-check.html", cat: "work", glyph: "测", date: "2026-11-22", kicker: "健康 · 身体类型自测", title: "体重管理自测", tags: "5 道题 / 一月计划 / 饮食与运动", desc: "5 道情境题加 6 个数字，生成一个月的早中晚餐、运动与自由餐安排。" },
+      { href: "pages/weight-plan.html", cat: "work", glyph: "轻", date: "2026-11-24", kicker: "健康 · 专属减重计划", title: "减重计划生成器", tags: "6 道题 / 按周计划 / 自由餐", desc: "6 道情境题和 6 个数字，生成按周排好的饮食与运动安排。" },
+
+      { href: "pages/resume-showcase.html", cat: "resume", glyph: "简", date: "2026-11-19", kicker: "简历 · 2027 届展示版", title: "2027 届简历模板 · 展示版", tags: "嵌入式硬件 / 硬件测试 / 展示版", desc: "面向嵌入式硬件与硬件测试方向的 2027 届简历模板，适合作为自己的第一版底稿。" },
+      { href: "pages/resume-blue.html", cat: "resume", glyph: "蓝", date: "2026-11-19", kicker: "简历 · 条形蓝版", title: "简历模板 · 条形蓝版", tags: "蓝色条形 / 单页 / 占位信息", desc: "用蓝色条形分隔信息区块的简洁版式，个人信息均用占位符。" },
+      { href: "pages/resume-blue-school.html", cat: "resume", glyph: "校", date: "2026-11-19", kicker: "简历 · 在校经历版", title: "简历模板 · 条形蓝版（在校经历版）", tags: "在校经历 / 项目课程 / 2027 届", desc: "在条形蓝版基础上加强在校经历、项目与课程内容的版本。" },
+
+      { href: "pages/jobs-campus-2027.html", cat: "jobs", glyph: "岗", date: "2026-11-19", kicker: "校招 · 苏州 / 深圳 / 东莞", title: "2027 届校招岗位 · 初版", tags: "2027 届 / 本科可投 / 城市分组", desc: "苏州、深圳、东莞三地 2027 届本科可投校招岗位，按城市梳理门槛、薪资与投递入口。" },
+      { href: "pages/jobs-campus-2027-sites.html", cat: "jobs", glyph: "网", date: "2026-11-21", kicker: "校招 · 含官网入口", title: "2027 届校招岗位 · 含官网", tags: "2027 届 / 公司官网 / 投递入口", desc: "在上一版岗位上补充公司官网与投递入口，覆盖苏州、深圳、东莞。" },
+      { href: "pages/jobs-eligible-2027.html", cat: "jobs", glyph: "优", date: "2026-11-21", kicker: "校招 · 本科 2027 届可投", title: "本科 2027 届可投岗位清单", tags: "匹配度 / 30 个岗位 / 本科可投", desc: "按经历匹配度排序的 30 个本科可投岗位，含城市、门槛、薪资与投递入口。" },
+      { href: "pages/jobs-gd-private-1.html", cat: "jobs", glyph: "粤", date: "2026-11-24", kicker: "私企 · 广东不限专业 1", title: "广东不限专业私企岗位 · 第 1 批", tags: "广东 / 不限专业 / 第 1 批", desc: "面向 2027 届本科的广东私企不限专业岗位第 1 批，含公司类型、规模、薪资与投递入口。" },
+      { href: "pages/jobs-gd-private-2.html", cat: "jobs", glyph: "粤", date: "2026-11-25", kicker: "私企 · 广东不限专业 2", title: "广东不限专业私企岗位 · 第 2 批", tags: "广东 / 不限专业 / 第 2 批", desc: "广东不限专业私企岗位第 2 批，延续城市分组、匹配度与投递入口的清单格式。" },
+      { href: "pages/jobs-gd-private-3.html", cat: "jobs", glyph: "粤", date: "2026-11-25", kicker: "私企 · 广东不限专业 3", title: "广东不限专业私企岗位 · 第 3 批", tags: "广东 / 不限专业 / 第 3 批", desc: "广东不限专业私企岗位第 3 批，继续补充新的公司和岗位。" },
+      { href: "pages/jobs-gd-private-4.html", cat: "jobs", glyph: "粤", date: "2026-11-25", kicker: "私企 · 广东不限专业 4", title: "广东不限专业私企岗位 · 第 4 批", tags: "广东 / 不限专业 / 第 4 批", desc: "广东不限专业私企岗位第 4 批，是这一轮补充的最后一个批次。" },
+      { href: "pages/jobs-civil-gd.html", cat: "jobs", glyph: "转", date: "2026-11-24", kicker: "转岗 · 土木转广东岗位", title: "土木转岗 · 广东不限专业岗位", tags: "土木背景 / 广东 / 不限专业", desc: "面向土木背景的广东不限专业岗位清单，按匹配度整理薪资、门槛与投递入口。" },
+      { href: "pages/jobs-wuhan-finance.html", cat: "jobs", glyph: "财", date: "2026-11-21", kicker: "财务 · 武汉 2027 届", title: "武汉财务 2027 届 · 岗位清单", tags: "武汉 / 财务 / 2027 届校招", desc: "武汉地区 2027 届财务岗位的基础整理版，按岗位信息与投递入口汇总。" },
+      { href: "pages/jobs-wuhan-finance-sites.html", cat: "jobs", glyph: "网", date: "2026-11-21", kicker: "财务 · 含公司官网", title: "武汉财务 2027 届 · 岗位清单（含官网）", tags: "武汉 / 财务 / 公司官网", desc: "在基础版上补充公司官网，方便核对招聘信息与投递入口。" },
+      { href: "pages/jobs-wuhan-finance-ext.html", cat: "jobs", glyph: "外", date: "2026-11-21", kicker: "财务 · 武汉及周边 外企优先", title: "武汉及周边 · 财务岗（外企优先）", tags: "武汉及周边 / 财务 / 外企优先", desc: "武汉及周边地区财务岗位的第一版整理，按外企优先展示。" },
+      { href: "pages/jobs-wuhan-finance-ext-types.html", cat: "jobs", glyph: "型", date: "2026-11-21", kicker: "财务 · 补充企业类型", title: "武汉及周边 · 财务岗（外企优先 · 含类型）", tags: "企业类型 / 央企国企外企民企 / 筛选", desc: "补充央企、国企、外企、民企等企业类型标注，便于按自己的偏好筛选。" },
+      { href: "pages/jobs-wuhan-finance-ext-ranked.html", cat: "jobs", glyph: "序", date: "2026-11-21", kicker: "财务 · 按成功率排序", title: "武汉及周边 · 财务岗（成功率排序）", tags: "成功率 / 投递顺序 / 武汉财务", desc: "按成功率排序的版本，把更值得优先投递的岗位放在前面。" },
+
+      { href: "pages/learn-github-v1.html", cat: "learn", glyph: "G", date: "2026-12-14", kicker: "学习 · GitHub 入门 v1", title: "GitHub 从零入门 · v1", tags: "入门 / 演示稿 / 速搜", desc: "拿一个只有 3 个文件的仓库，从仓库页面、文件、提交一路点一遍。" },
+      { href: "pages/learn-github-v2.html", cat: "learn", glyph: "G", date: "2026-12-14", kicker: "学习 · GitHub 入门 v2", title: "GitHub 从零入门 · 真实截图版", tags: "GitHub / 真实截图 / 演示稿", desc: "加入真实页面截图的版本，跟着画面把 GitHub 的操作走一遍。" },
+      { href: "pages/learn-github-v3.html", cat: "learn", glyph: "G", date: "2026-12-14", kicker: "学习 · GitHub 入门 v3", title: "GitHub 从零入门 · 术语通俗版", tags: "GitHub / 术语 / 通俗解释", desc: "把 Git 和 GitHub 的术语换成日常说法的通俗版。" },
+      { href: "pages/learn-github-v4.html", cat: "learn", glyph: "G", date: "2026-12-14", kicker: "学习 · GitHub 入门 v4", title: "GitHub 从零入门 · 逐词解释版", tags: "GitHub / 逐词解释 / 入门", desc: "逐词拆解页面元素与操作的版本，适合第一次接触 GitHub 的读者。" },
+      { href: "pages/learn-github-sag2-rag.html", cat: "learn", glyph: "R", date: "2026-12-11", kicker: "学习 · 从仓库到 RAG", title: "看懂一个真实仓库：从 GitHub 到 SAG2，再到 RAG", tags: "GitHub / SAG2 / RAG", desc: "从一个真实仓库的结构出发，逐步认识 SAG2 与 RAG。" },
+      { href: "pages/github-intro-v4-screens/index.html", cat: "learn", glyph: "图", date: "2026-12-15", kicker: "截图 · GitHub 入门 v4 汇总", title: "GitHub 入门 v4 · 13 张截屏汇总", tags: "13 张截屏 / 操作步骤 / 演示稿", desc: "把 GitHub 入门 v4 的 13 张关键截图汇总成一份带操作步骤的演示稿。" },
+
+      { href: "pages/prompt-cheatsheet.html", cat: "misc", glyph: "词", date: "2026-12-03", kicker: "提示词 · 离线速查页", title: "AI 提示词速查页 · aishort 全库离线版", tags: "AI 提示词 / 分类速览 / 离线", desc: "aishort.top 全库离线速查，按分类或热度浏览，可直接复制提示词。" },
+      { href: "pages/wallpaper-breathing.html", cat: "misc", glyph: "星", date: "2026-12-25", kicker: "壁纸 · 会呼吸的星云", title: "静海星云 · 呼吸", tags: "动态壁纸 / Canvas / 纯网页", desc: "一片会缓慢呼吸的星云动态壁纸，纯 HTML 与 Canvas 实现。" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const state = { cat: "all", query: "" };
+    const catKeys = Object.keys(categories);
+    const total = works.length;
+    const byCat = {};
+    catKeys.forEach((k) => { byCat[k] = works.filter((w) => w.cat === k).length; });
+    $("statTotal").textContent = String(total);
+    $("statCats").textContent = String(catKeys.length);
+
+    function renderFilters() {
+      const buttons = ['<button type="button" class="chip" data-cat="all" aria-pressed="true">全部<span class="n">' + total + '</span></button>'];
+      catKeys.forEach((key) => {
+        buttons.push('<button type="button" class="chip" data-cat="' + key + '" aria-pressed="false">' + categories[key].label + '<span class="n">' + byCat[key] + '</span></button>');
+      });
+      $("filters").innerHTML = buttons.join("");
+    }
+
+    function terms() {
+      return state.query.toLowerCase().split(/\s+/).filter(Boolean);
+    }
+    function filtered() {
+      const ts = terms();
+      return works.filter((w) => {
+        if (state.cat !== "all" && w.cat !== state.cat) return false;
+        if (!ts.length) return true;
+        const hay = [w.title, w.desc, w.tags, w.kicker, w.date, categories[w.cat].label].join(" ").toLowerCase();
+        return ts.every((t) => hay.includes(t));
+      });
+    }
+    function cardHTML(w) {
+      const idx = String(works.indexOf(w) + 1).padStart(2, "0");
+      return '<a class="card" href="' + w.href + '" data-cat="' + w.cat + '" aria-label="' + w.title + '：' + w.desc + '">' +
+        '<div class="cover c-' + w.cat + '"><span class="cover-kicker">' + w.kicker + '</span><span class="cover-num">' + idx + ' / ' + total + '</span><span class="cover-glyph" aria-hidden="true">' + w.glyph + '</span></div>' +
+        '<div class="card-body"><div class="card-meta"><span class="card-cat">' + categories[w.cat].label + '</span><span class="card-date">' + w.date + '</span></div>' +
+        '<h4>' + w.title + '</h4><p>' + w.desc + '</p>' +
+        '<div class="card-foot"><span class="tags">' + w.tags + '</span><span class="go">打开 <span class="arr" aria-hidden="true">↗</span></span></div></div></a>';
+    }
+    function render() {
+      const list = filtered();
+      const parts = [];
+      catKeys.forEach((key) => {
+        const items = list.filter((w) => w.cat === key);
+        if (!items.length) return;
+        parts.push('<section class="group" aria-labelledby="group-' + key + '">' +
+          '<div class="group-head"><h3 id="group-' + key + '">' + categories[key].label + '</h3><span class="group-count">' + items.length + ' 个</span><span class="group-rule"></span><span class="group-note">' + categories[key].note + '</span></div>' +
+          '<div class="grid">' + items.map(cardHTML).join("") + '</div></section>');
+      });
+      $("groups").innerHTML = parts.join("");
+      $("emptyState").hidden = list.length > 0;
+
+      const active = document.querySelectorAll("#filters .chip");
+      active.forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === state.cat ? "true" : "false"));
+
+      if (!state.query && state.cat === "all") {
+        $("resultLine").textContent = "共 " + total + " 个页面，分 " + catKeys.length + " 类。点开任意一张卡片即可。";
+      } else {
+        const scope = state.cat === "all" ? "全部作品" : "「" + categories[state.cat].label + "」";
+        const kw = state.query ? "，关键词「" + state.query + "」" : "";
+        $("resultLine").textContent = "在" + scope + "中找到 " + list.length + " 个页面" + kw + "。";
+      }
+      $("clearSearch").hidden = !state.query;
+    }
+    function clearAll() {
+      state.cat = "all"; state.query = "";
+      $("q").value = "";
+      render();
+    }
+
+    renderFilters();
+    $("q").addEventListener("input", function (e) {
+      state.query = e.target.value.trim();
+      render();
+    });
+    $("filters").addEventListener("click", function (e) {
+      const b = e.target.closest("button[data-cat]");
+      if (!b) return;
+      state.cat = b.dataset.cat;
+      render();
+    });
+    $("clearSearch").addEventListener("click", function () {
+      state.query = ""; $("q").value = ""; render(); $("q").focus();
+    });
+    $("resetFilter").addEventListener("click", clearAll);
+    $("randomOpen").addEventListener("click", function () {
+      const pool = filtered();
+      const pick = (pool.length ? pool : works)[Math.floor(Math.random() * (pool.length ? pool.length : total))];
+      window.location.href = pick.href;
+    });
+    render();
+  })();
+  </script>
+</body>
+</html>

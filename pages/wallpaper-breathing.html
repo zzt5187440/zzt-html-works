@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>静海星云 · 呼吸</title>
+<style>
+  html, body {
+    width: 100%; height: 100%; margin: 0; overflow: hidden;
+    background: #050817;
+    background-image:
+      radial-gradient(ellipse 70% 62% at 60% 48%, #17265a 0%, #0a1030 40%, #050817 78%);
+  }
+  #sky {
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    display: block;
+    background: transparent;
+  }
+  noscript {
+    position: fixed; left: 24px; bottom: 24px; color: #b9c5ea;
+    font: 14px/1.6 "Microsoft YaHei", sans-serif;
+  }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<noscript>请启用 JavaScript 后重新载入，星云壁纸即可开始呼吸。</noscript>
+<script>
+(() => {
+  'use strict';
+
+  /* ======================================================================
+     静海星云 · 呼吸 —— 纯 Canvas 2D 动态壁纸
+     想微调观感，只改下面 CONFIG 里的数字即可；无需安装依赖，无需联网。
+     制作：2026-12-25
+     ====================================================================== */
+  const CONFIG = {
+    seed: 20261225,
+    fps: 30,                 // 帧率上限；Lively 里也建议设 30
+    maxDpr: 1.25,            // 高 DPI 屏的渲染倍率上限
+    maxPixels: 1400000,      // 渲染缓冲像素上限，约 1600×900；高分屏自动降到这个量级，省电优先
+    textureScale: 0.58,      // 星云纹理相对缓冲的分辨率；越小越省，越大越细
+    grain: 0.034,            // 胶片颗粒最大透明度（防渐变色带）；0 = 关闭
+    stars: {
+      count: 200,            // 约两百颗星，克制、不抢桌面图标
+      driftScale: 1.0        // 全局漂移速度倍率；0 = 星星不动只闪烁
+    }
+  };
+
+  /* 星云配方。center/radius 以画面高度为单位；angle 为椭圆旋转弧度。
+     colorLow → colorHigh：稀薄处到浓密处的颜色。
+     breathScale：呼吸缩放幅度（0.028 = 最多放大 2.8%）；breathAlpha：亮度起伏比例。 */
+  const NEBULA = [
+    {
+      id: 'indigo-veil', name: '夜紫底云',
+      seed: 1207, center: [0.41, 0.50], radius: [0.73, 0.42], angle: -0.33,
+      freq: 1.72, warpFreq: 0.86, warpAmount: 0.44, octaves: 5, persistence: 0.54, lacunarity: 2.03,
+      lo: 0.345, hi: 0.70, gamma: 1.22, opacity: 0.88,
+      colorLow: [24, 32, 122], colorHigh: [98, 88, 228], mixFreq: 1.05,
+      highlight: [196, 186, 255], highlightAmount: 0.14,
+      period: 29, phase: 0.7, breathScale: 0.032, breathAlpha: 0.19,
+      driftX: 0.016, driftY: -0.010, driftPeriod: 96, driftPhase: 0.4, sway: 0.006
+    },
+    {
+      id: 'teal-tide', name: '青绿星潮',
+      seed: 3119, center: [0.635, 0.565], radius: [0.60, 0.30], angle: -0.46,
+      freq: 2.03, warpFreq: 1.17, warpAmount: 0.40, octaves: 5, persistence: 0.56, lacunarity: 2.07,
+      lo: 0.405, hi: 0.745, gamma: 1.24, opacity: 0.82,
+      colorLow: [13, 86, 122], colorHigh: [76, 242, 222], mixFreq: 1.55,
+      highlight: [200, 255, 246], highlightAmount: 0.30,
+      period: 22, phase: 2.15, breathScale: 0.039, breathAlpha: 0.24,
+      driftX: -0.020, driftY: 0.008, driftPeriod: 82, driftPhase: 1.7, sway: -0.009
+    },
+    {
+      id: 'blue-ribbon', name: '薄纱丝带',
+      seed: 7331, center: [0.52, 0.405], radius: [0.64, 0.105], angle: -0.292,
+      freq: 2.55, warpFreq: 1.32, warpAmount: 0.58, octaves: 5, persistence: 0.58, lacunarity: 2.08,
+      lo: 0.405, hi: 0.705, gamma: 1.42, opacity: 0.50,
+      colorLow: [52, 64, 186], colorHigh: [137, 199, 255], mixFreq: 1.9,
+      highlight: [215, 235, 255], highlightAmount: 0.32,
+      period: 26, phase: 4.4, breathScale: 0.035, breathAlpha: 0.27,
+      driftX: 0.022, driftY: -0.012, driftPeriod: 108, driftPhase: 2.5, sway: 0.011
+    },
+    {
+      id: 'warm-heart', name: '暖色星核',
+      seed: 5021, center: [0.655, 0.495], radius: [0.225, 0.145], angle: -0.34,
+      freq: 2.70, warpFreq: 1.55, warpAmount: 0.32, octaves: 4, persistence: 0.53, lacunarity: 2.05,
+      lo: 0.395, hi: 0.695, gamma: 1.05, opacity: 0.69,
+      colorLow: [186, 73, 132], colorHigh: [255, 207, 160], mixFreq: 1.65,
+      highlight: [255, 246, 225], highlightAmount: 0.38,
+      period: 18, phase: 3.5, breathScale: 0.040, breathAlpha: 0.22,
+      driftX: 0.009, driftY: 0.006, driftPeriod: 74, driftPhase: 0.9, sway: -0.010
+    }
+  ];
+
+  /* 星点色温：冰白、淡蓝、暖金、浅青 */
+  const STAR_TINTS = [
+    [242, 248, 255], [207, 228, 255], [172, 213, 255],
+    [255, 237, 212], [190, 255, 243]
+  ];
+
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  function mulberry32(a) {
+    a = a >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- 2D 渐变噪声（Perlin），固定种子，每次加载都是同一片海 ---------- */
+  function makePerlin(seed) {
+    const rnd = mulberry32(seed);
+    const p = new Uint8Array(256);
+    for (let i = 0; i < 256; i++) p[i] = i;
+    for (let i = 255; i > 0; i--) {
+      const j = (rnd() * (i + 1)) | 0;
+      const tmp = p[i]; p[i] = p[j]; p[j] = tmp;
+    }
+    const perm = new Uint8Array(512);
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+    const gx = new Float32Array(256), gy = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const a = rnd() * TAU;
+      gx[i] = Math.cos(a); gy[i] = Math.sin(a);
+    }
+    return function (x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y);
+      const xf = x - xi, yf = y - yi;
+      const X = xi & 255, Y = yi & 255;
+      const u = xf * xf * xf * (xf * (xf * 6 - 15) + 10);
+      const v = yf * yf * yf * (yf * (yf * 6 - 15) + 10);
+      const aa = perm[perm[X] + Y], ab = perm[perm[X] + Y + 1];
+      const ba = perm[perm[X + 1] + Y], bb = perm[perm[X + 1] + Y + 1];
+      const n00 = gx[aa] * xf + gy[aa] * yf;
+      const n10 = gx[ba] * (xf - 1) + gy[ba] * yf;
+      const n01 = gx[ab] * xf + gy[ab] * (yf - 1);
+      const n11 = gx[bb] * (xf - 1) + gy[bb] * (yf - 1);
+      return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
+    };
+  }
+
+  function fbm(noise, x, y, oct, lac, gain) {
+    let amp = 1, sum = 0, norm = 0;
+    for (let i = 0; i < oct; i++) {
+      sum += amp * noise(x + i * 19.19, y + i * 37.31);
+      norm += amp;
+      x = x * lac + 11.3; y = y * lac + 17.7;
+      amp *= gain;
+    }
+    return sum / norm;
+  }
+
+  /* ---------- 预渲染一层星云纹理 ---------- */
+  function makeNebulaTexture(W, H, L) {
+    const tw = Math.max(64, Math.round(W * CONFIG.textureScale));
+    const th = Math.max(36, Math.round(H * CONFIG.textureScale));
+    const aspect = W / H;
+    const cv = document.createElement('canvas');
+    cv.width = tw; cv.height = th;
+    const c = cv.getContext('2d');
+    const img = c.createImageData(tw, th);
+    const d = img.data;
+    const noise = makePerlin(L.seed);
+    const ca = Math.cos(L.angle), sa = Math.sin(L.angle);
+    const cx = L.center[0] * aspect, cy = L.center[1];
+    const rx = L.radius[0], ry = L.radius[1];
+    const lo = L.lo, hi = L.hi, inv = 1 / (hi - lo);
+    const [rl, gl, bl] = L.colorLow, [rh, gh, bh] = L.colorHigh;
+    const oct = L.octaves, lac = L.lacunarity, gain = L.persistence;
+    const wf = L.warpFreq, freq = L.freq, wAmt = L.warpAmount;
+    const mixFreq = L.mixFreq;
+
+    for (let j = 0; j < th; j++) {
+      const y = (j + 0.5) / th;
+      for (let i = 0; i < tw; i++) {
+        const x = (i + 0.5) / tw * aspect;
+
+        /* 椭圆包络：让云团自然淡出，不出现矩形边界 */
+        const dx = x - cx, dy = y - cy;
+        const ux = (ca * dx + sa * dy) / rx;
+        const uy = (-sa * dx + ca * dy) / ry;
+        let rr = ux * ux + uy * uy;
+        if (rr >= 1) continue;
+        /* 边缘轻微扭曲，让外轮廓不是标准椭圆 */
+        const edgeN = noise(x * 2.15 + 5.3, y * 2.15 + 9.1);
+        rr *= 1 + 0.46 * edgeN;
+        if (rr >= 1) continue;
+        const env = Math.pow(1 - rr, 1.34);
+
+        /* 域扭曲：把云气拉成缓慢翻卷、有丝缕感的形态 */
+        const wx = fbm(noise, x * wf + 4.7, y * wf + 1.3, 3, 2.0, 0.52);
+        const wy = fbm(noise, x * wf - 8.1, y * wf + 6.4, 3, 2.0, 0.52);
+        const qx = x * freq + wx * wAmt * freq;
+        const qy = y * freq + wy * wAmt * freq;
+        let n = fbm(noise, qx, qy, oct, lac, gain);
+        /* Perlin 的 fBm 大约落在 ±0.4，映射到 0..1 */
+        let dsc = clamp(0.5 + n * 1.62, 0, 1);
+        let k = (dsc - lo) * inv;
+        if (k <= 0) continue;
+        if (k > 1) k = 1;
+        k = k * k * (3 - 2 * k);
+        /* 轻微“尘埃空洞”，增加层次 */
+        const dust = clamp(0.5 + fbm(noise, x * freq * 1.7 - 3.2, y * freq * 1.7 + 7.7, 3, 2.02, 0.55) * 2.4, 0, 1);
+        k *= 0.62 + 0.38 * dust;
+        const a = Math.pow(k, L.gamma) * env * L.opacity;
+        if (a < 0.002) continue;
+
+        /* 颜色：浓处偏亮色，再用另一个噪声做冷暖流动 */
+        const mn = clamp(0.5 + fbm(noise, x * mixFreq + 31.7, y * mixFreq + 12.1, 3, 2.04, 0.55) * 2.15, 0, 1);
+        const mixv = clamp(Math.pow(k, 0.85) * 0.58 + mn * 0.42 + (dsc - 0.5) * 0.25, 0, 1);
+        const o = (j * tw + i) * 4;
+        let cr = lerp(rl, rh, mixv);
+        let cg = lerp(gl, gh, mixv);
+        let cb = lerp(bl, bh, mixv);
+        if (L.highlight) {
+          /* 浓密处再加一点冰白高光：让星云像在自行发亮，而不是一块平涂色 */
+          const hk = Math.pow(k, 1.7) * env * L.highlightAmount;
+          cr += hk * L.highlight[0];
+          cg += hk * L.highlight[1];
+          cb += hk * L.highlight[2];
+        }
+        d[o] = cr > 255 ? 255 : cr;
+        d[o + 1] = cg > 255 ? 255 : cg;
+        d[o + 2] = cb > 255 ? 255 : cb;
+        d[o + 3] = a * 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    return cv;
+  }
+
+  /* ---------- 星点精灵：一个亮核加一圈柔和光晕 ---------- */
+  function makeStarSprite(tint) {
+    const S = 64, cv = document.createElement('canvas');
+    cv.width = S; cv.height = S;
+    const c = cv.getContext('2d');
+    const r = S / 2;
+    const grd = c.createRadialGradient(r, r, 0, r, r, r);
+    const [R, G, B] = tint;
+    grd.addColorStop(0.00, 'rgba(255,255,255,1)');
+    grd.addColorStop(0.055, 'rgba(255,255,255,0.98)');
+    grd.addColorStop(0.115, `rgba(${R},${G},${B},0.84)`);
+    grd.addColorStop(0.23, `rgba(${R},${G},${B},0.30)`);
+    grd.addColorStop(0.48, `rgba(${R},${G},${B},0.075)`);
+    grd.addColorStop(1.00, `rgba(${R},${G},${B},0)`);
+    c.fillStyle = grd;
+    c.fillRect(0, 0, S, S);
+    return cv;
+  }
+
+  /* ---------- 背景：深空底色 + 大范围冷光 + 暗角 ---------- */
+  function makeBackground(W, H) {
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#040613');
+    g.addColorStop(0.42, '#070B1E');
+    g.addColorStop(1, '#03050E');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    let rg = c.createRadialGradient(W * 0.61, H * 0.50, 0, W * 0.61, H * 0.50, H * 0.82);
+    rg.addColorStop(0, 'rgba(29, 45, 105, 0.40)');
+    rg.addColorStop(0.38, 'rgba(18, 27, 72, 0.26)');
+    rg.addColorStop(1, 'rgba(3, 5, 14, 0)');
+    c.fillStyle = rg;
+    c.fillRect(0, 0, W, H);
+
+    rg = c.createRadialGradient(W * 0.25, H * 0.30, 0, W * 0.25, H * 0.30, H * 0.66);
+    rg.addColorStop(0, 'rgba(34, 24, 88, 0.24)');
+    rg.addColorStop(1, 'rgba(3, 5, 14, 0)');
+    c.fillStyle = rg;
+    c.fillRect(0, 0, W, H);
+
+    /* 暗角：让视线落在中间，四角更安静 */
+    rg = c.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.hypot(W, H) * 0.62);
+    rg.addColorStop(0, 'rgba(0,0,0,0)');
+    rg.addColorStop(0.65, 'rgba(0,0,0,0.20)');
+    rg.addColorStop(1, 'rgba(0,0,0,0.55)');
+    c.fillStyle = rg;
+    c.fillRect(0, 0, W, H);
+    return cv;
+  }
+
+  /* ---------- 全屏细颗粒：给 8bit 渐变色带“打散” ---------- */
+  function makeGrain(W, H) {
+    if (CONFIG.grain <= 0) return null;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const img = c.createImageData(W, H);
+    const d = img.data;
+    const rnd = mulberry32(CONFIG.seed ^ 0x9E3779B9);
+    const maxA = Math.round(CONFIG.grain * 255);
+    for (let i = 0; i < d.length; i += 16) {
+      for (let k = 0; k < 4; k++) {
+        const o = i + k * 4;
+        if (o + 3 >= d.length) break;
+        const bright = rnd() < 0.5;
+        const v = bright ? 255 : 0;
+        d[o] = v; d[o + 1] = v; d[o + 2] = v;
+        d[o + 3] = (rnd() * maxA) | 0;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    return cv;
+  }
+
+  /* ============================== 运行时 ============================== */
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  const params = new URLSearchParams(location.search);
+  const freezeT = params.has('freeze') ? parseFloat(params.get('freeze')) : NaN;
+  const hasFreeze = Number.isFinite(freezeT);
+
+  let W = 1, H = 1;
+  let bgCanvas = null, grainCanvas = null;
+  let layers = [];
+  let stars = [];
+  let sprite = null;
+  let startAt = performance.now();
+  let lastDrawAt = -1e9;
+  let ready = false;
+  let frameCount = 0;
+  let buildMs = 0;
+
+  function buildStars(count) {
+    const rnd = mulberry32(CONFIG.seed ^ 0x51A7);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const hero = i < 5;
+      const bright = i < 28;
+      const dim = i >= count - 90;
+      let scale;
+      if (hero) scale = 1.8 + rnd() * 0.65;
+      else if (bright) scale = 1.05 + rnd() * 0.62;
+      else if (dim) scale = 0.44 + rnd() * 0.3;
+      else scale = 0.66 + rnd() * 0.34;
+      const tintIdx = hero || bright ? (rnd() < 0.35 ? (rnd() < 0.5 ? 1 : 2) : (rnd() < 0.22 ? 3 : 0))
+                                    : (rnd() < 0.26 ? 1 : (rnd() < 0.20 ? 3 : 0));
+      out.push({
+        x: rnd(), y: rnd(),
+        scale,
+        baseA: hero ? 0.96 : bright ? 0.68 + rnd() * 0.25 : dim ? 0.26 + rnd() * 0.22 : 0.42 + rnd() * 0.24,
+        twAmp: hero ? 0.18 : bright ? 0.24 : 0.42 + rnd() * 0.22,
+        twSpeed: (hero ? 0.16 : 0.22) + rnd() * 0.7,
+        twPhase: rnd() * TAU,
+        dx: (rnd() - 0.5) * 0.00016 + 0.000035,
+        dy: (rnd() - 0.5) * 0.00012 - 0.000020,
+        front: hero || bright || rnd() < 0.16,
+        tint: tintIdx,
+        hero
+      });
+    }
+    return out;
+  }
+
+  function buildScene() {
+    const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDpr);
+    let pixScale = Math.min(dpr, Math.sqrt(CONFIG.maxPixels / (vw * vh)));
+    /* 低分辨率小窗口也至少给 1x，别糊 */
+    pixScale = Math.max(pixScale, Math.min(1, Math.sqrt(CONFIG.maxPixels / (vw * vh))));
+    W = Math.max(320, Math.round(vw * pixScale));
+    H = Math.max(180, Math.round(vh * pixScale));
+    canvas.width = W; canvas.height = H;
+
+    const t0 = performance.now();
+    bgCanvas = makeBackground(W, H);
+    grainCanvas = makeGrain(W, H);
+    layers = NEBULA.map(L => {
+      const canvasLayer = makeNebulaTexture(W, H, L);
+      return { ...L, canvas: canvasLayer };
+    });
+    stars = buildStars(CONFIG.stars.count);
+    if (!sprite) sprite = STAR_TINTS.map(makeStarSprite);
+    ready = true;
+    buildMs = performance.now() - t0;
+    document.documentElement.dataset.ready = '1';
+    if (window.console && console.info) {
+      console.info(`[静海星云] 场景已就绪 ${W}×${H}，预渲染 ${Math.round(buildMs)}ms`);
+    }
+  }
+
+  function drawStars(t, front) {
+    const unit = H / 1080;
+    const drift = CONFIG.stars.driftScale;
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      if (s.front !== front) continue;
+      /* 极慢的恒星漂移；超出画面从另一侧回来 */
+      let x = s.x + t * s.dx * drift;
+      let y = s.y + t * s.dy * drift;
+      x = x - Math.floor(x); y = y - Math.floor(y);
+      const tw = 1 - s.twAmp + s.twAmp * (0.5 + 0.5 * Math.sin(t * s.twSpeed + s.twPhase));
+      const alpha = s.baseA * tw;
+      if (alpha < 0.015) continue;
+      const D = 22 * s.scale * unit;
+      ctx.globalAlpha = clamp(alpha, 0, 1);
+      ctx.drawImage(sprite[s.tint], x * W - D / 2, y * H - D / 2, D, D);
+    }
+  }
+
+  function drawNebula(t) {
+    for (let i = 0; i < layers.length; i++) {
+      const L = layers[i];
+      const ph = TAU * (t / L.period) + L.phase;
+      const s = 1 + L.breathScale * (0.5 + 0.5 * Math.sin(ph));
+      const alpha = clamp(L.opacity * (1 - L.breathAlpha * 0.5 + L.breathAlpha * 0.5 * Math.sin(ph - 0.55)), 0, 1);
+      const dp = TAU * (t / L.driftPeriod) + L.driftPhase;
+      const dx = L.driftX * H * Math.sin(dp);
+      const dy = L.driftY * H * Math.cos(dp * 0.71 + 0.3);
+      const sway = L.sway * Math.sin(dp + 1.1);
+      const ax = L.center[0] * W + dx;
+      const ay = L.center[1] * H + dy;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = alpha;
+      ctx.translate(ax, ay);
+      ctx.rotate(sway);
+      ctx.scale(s, s);
+      ctx.drawImage(L.canvas, -L.center[0] * W, -L.center[1] * H, W, H);
+      ctx.restore();
+    }
+  }
+
+  function draw(t) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.drawImage(bgCanvas, 0, 0);
+
+    /* 后景星：先撒星，再叠星云，让星云有“遮住星星”的厚度 */
+    ctx.globalCompositeOperation = 'source-over';
+    drawStars(t, false);
+    drawNebula(t);
+    /* 前景亮星浮在星云之上 */
+    ctx.globalCompositeOperation = 'lighter';
+    drawStars(t, true);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    if (grainCanvas) ctx.drawImage(grainCanvas, 0, 0);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!ready || document.hidden) return;
+    const elapsed = now - lastDrawAt;
+    const frameInterval = 1000 / CONFIG.fps;
+    if (elapsed < frameInterval - 2.2) return;
+    lastDrawAt = now;
+    const t = hasFreeze ? freezeT : (now - startAt) / 1000;
+    draw(t);
+    frameCount++;
+  }
+
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      buildScene();
+      lastDrawAt = -1e9;
+      if (hasFreeze) draw(freezeT);
+    }, 140);
+  });
+
+  document.addEventListener('visibilitychange', () => { lastDrawAt = -1e9; });
+
+  /* 启动：先出第一帧，之后由 rAF 控在约 30fps */
+  buildScene();
+  startAt = performance.now();
+  draw(hasFreeze ? freezeT : 0);
+  requestAnimationFrame(frame);
+
+  /* 方便调试/截图的最小公开信息（不影响壁纸运行） */
+  window.__JINGHAI__ = {
+    get ready() { return ready; },
+    get size() { return [W, H]; },
+    get frames() { return frameCount; },
+    get buildMs() { return Math.round(buildMs); },
+    drawAt(t) { if (ready) draw(t); },
+    config: CONFIG
+  };
+})();
+</script>
+</body>
+</html>

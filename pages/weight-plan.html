@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>测一测：你的专属减重计划表</title>
+<style>
+  :root{
+    --green:#2f6b3a; --green-d:#234f2b; --green-l:#eef4ec; --line:#d8e2d5;
+    --ink:#22261f; --grey:#5c635a; --lgrey:#8a9086; --bg:#f5f6f3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 16px 80px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  h1{font-size:26px;line-height:1.35;margin:8px 0 10px;color:var(--green-d);letter-spacing:.5px}
+  h2{font-size:19px;margin:0 0 12px;color:var(--green-d)}
+  .lead{color:var(--grey);font-size:15px;margin:0 0 18px}
+  .meta{color:var(--lgrey);font-size:13px}
+
+  /* 题目 */
+  .q{margin:0 0 22px}
+  .qt{font-weight:700;margin:0 0 10px;font-size:16px;display:flex;gap:8px}
+  .qn{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;
+    font-size:12px;line-height:22px;text-align:center;font-weight:700;margin-top:3px}
+  .opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;
+    padding:11px 13px;margin-bottom:8px;cursor:pointer;background:#fff;transition:.12s;user-select:none}
+  .opt:hover{border-color:#b9cbb4;background:#fafcf9}
+  .opt .k{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1px solid #c3cfbf;color:var(--grey);
+    font-size:12px;line-height:19px;text-align:center;margin-top:2px}
+  .opt .txt{flex:1;font-size:15px;line-height:1.5}
+  .opt.sel{border-color:var(--green);background:var(--green-l);box-shadow:inset 0 0 0 1px var(--green)}
+  .opt.sel .k{background:var(--green);border-color:var(--green);color:#fff}
+
+  /* 数字与选择 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fld{margin:0 0 14px}
+  .fld label{display:block;font-size:13px;color:var(--grey);margin-bottom:6px}
+  .fld input[type=number]{width:100%;padding:11px 12px;font-size:16px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  .fld input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(47,107,58,.12)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;
+    background:#fff;user-select:none}
+  .chip.sel{background:var(--green);border-color:var(--green);color:#fff}
+  .sexline{display:flex;gap:10px;margin-bottom:16px}
+
+  .btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--green);color:#fff;
+    font-size:17px;font-weight:700;cursor:pointer;margin-top:6px}
+  .btn:active{background:var(--green-d)}
+  .btn.ghost{background:#fff;color:var(--green);border:1px solid var(--green);margin-top:10px}
+  .err{color:#b3423a;font-size:13px;margin:8px 0 0;display:none}
+  .err.on{display:block}
+  .hide{display:none!important}
+
+  /* 结果页：A4 纸张 */
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:10px;padding:26px 24px;margin-bottom:18px}
+  .sh-head{border-bottom:2px solid var(--green);padding-bottom:10px;margin-bottom:16px}
+  .sh-kicker{font-size:12px;letter-spacing:2px;color:var(--lgrey);text-transform:uppercase}
+  .sh-title{font-size:21px;font-weight:800;color:var(--green-d);margin:4px 0 0}
+  .sh-sub{font-size:13px;color:var(--grey);margin-top:4px}
+  .warn{background:#fdf7e8;border:1px solid #e8d9a8;border-left:4px solid #c99a2e;border-radius:6px;padding:12px 14px;margin:6px 0 4px}
+  .warn .p{margin:0 0 8px}
+  .warn .p:last-child{margin-bottom:0}
+  .kv{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+  .kv th,.kv td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .kv th{background:var(--green-l);color:var(--green-d);font-weight:700;width:26%;white-space:nowrap}
+  .plan{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0 10px;table-layout:fixed}
+  .plan th{background:var(--green);color:#fff;font-weight:700;padding:6px 5px;border:1px solid var(--green)}
+  .plan td{border:1px solid var(--line);padding:6px 5px;vertical-align:top;line-height:1.4;word-break:break-word}
+  .plan td.d{text-align:center;font-weight:700;color:var(--green-d);white-space:nowrap}
+  .mini{margin:0;padding-left:16px}
+  .mini li{margin:2px 0}
+  .note{font-size:12px;color:var(--lgrey);margin:6px 0 0}
+  .effect{background:var(--green-l);border-left:3px solid var(--green);padding:8px 12px;font-size:13px;
+    border-radius:0 8px 8px 0;margin-top:6px}
+  .no{color:#9c4a3f;font-size:14px}
+  .sec{margin:14px 0 6px;font-weight:700;color:var(--green-d);font-size:15px}
+  .p{font-size:14.5px;margin:6px 0;color:var(--ink)}
+  .p small{color:var(--lgrey);font-size:12.5px}
+  .foot{margin-top:16px;border-top:1px dashed var(--line);padding-top:8px;font-size:11.5px;color:var(--lgrey);
+    display:flex;justify-content:space-between;gap:10px}
+  .badge{display:inline-block;background:var(--green);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+
+  @media (max-width:430px){
+    .grid{grid-template-columns:1fr 1fr}
+    .plan{font-size:11.5px}
+    .plan th,.plan td{padding:6px 4px}
+    .sheet{padding:18px 14px}
+  }
+  @media print{
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    .card,.btn,#appHead{display:none!important}
+    .sheet{border:0;border-radius:0;padding:0;margin:0;page-break-after:always;break-after:page}
+    .sheet:last-child{page-break-after:auto;break-after:auto}
+    .plan th{background:#2f6b3a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .effect,.kv th,.opt.sel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  /* ===== 第一部分：钩子区（公开引流用，加强视觉） ===== */
+  .hero{background:linear-gradient(180deg,#eef4ec 0%,#ffffff 72%);border:1px solid #cfe0c9}
+  .hook{font-size:30px;line-height:1.3;font-weight:800;color:var(--green-d);margin:8px 0 10px;letter-spacing:.3px}
+  .hook em{font-style:normal;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,#cfe3c8 60%)}
+  .subhook{font-size:15.5px;color:var(--grey);margin:0 0 14px}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .pill{font-size:12.5px;color:var(--green-d);background:#e7f0e4;border-radius:999px;padding:5px 10px}
+  .prog{position:sticky;top:0;z-index:5;background:rgba(245,246,243,.97);padding:8px 0 6px;margin:2px 0 12px}
+  .prog-bar{height:6px;background:#e3e9e0;border-radius:999px;overflow:hidden}
+  .prog-fill{height:100%;width:0;background:var(--green);border-radius:999px;transition:width .25s}
+  .prog-txt{font-size:12px;color:var(--lgrey);margin-top:6px;display:flex;justify-content:space-between}
+  .qtag{font-size:12px;color:var(--green);letter-spacing:1px;font-weight:700;margin:0 0 2px}
+  .opt{font-size:15.5px;padding:13px 14px;border-radius:12px}
+  .opt .txt{font-size:15.5px;line-height:1.55}
+  .opt.sel{transform:translateY(-1px);box-shadow:0 2px 10px rgba(47,107,58,.14),inset 0 0 0 1px var(--green)}
+  @media (max-width:430px){.hook{font-size:25px}.opt{padding:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" id="appHead">
+    <div class="meta">约 3 分钟 · 不用填真实姓名</div>
+    <h1>测一测：你的专属减重计划表</h1>
+    <p class="lead">先答 6 道情境题，再填 6 个数，直接生成一份<b>按周排好的详细计划</b>（排几周、每周吃什么、每天做什么、什么情况下先停）。</p>
+  </div>
+
+  <!-- 第一步：6 道钩子题（公开引流用） -->
+  <div class="card hero" id="s1">
+    <div class="meta">6 个问题 · 40 秒 · 不用留联系方式</div>
+    <div class="hook">你不是<em>管不住嘴</em>，<br>是方法一直跟你对着干。</div>
+    <p class="subhook">先答 6 题，我告诉你：你是哪一种「减不动的人」、卡在哪一步、这一步该先改什么。</p>
+    <div class="pills">
+      <span class="pill">6 题 · 40 秒</span>
+      <span class="pill">不用填实名</span>
+      <span class="pill">答完立刻看类型</span>
+    </div>
+    <div class="prog">
+      <div class="prog-bar"><div class="prog-fill" id="pfill"></div></div>
+      <div class="prog-txt"><span>已经答了 <b id="pnow">0</b> / 6</span><span>6 题都选完才能看结果</span></div>
+    </div>
+    <div id="qbox"></div>
+    <p class="err" id="e1">还有题没选——6 道都选一下，我才知道你是哪一型。</p>
+    <button class="btn" id="b1">看我是哪一型 →</button>
+  </div>
+
+  <!-- 第二步 -->
+  <div class="card hide" id="s2">
+    <h2>你来填，我来给你生成你个人专属的减肥计划</h2>
+    <p class="note" style="margin:-2px 0 14px">下面都是选一选、填一填，大约 1 分钟。填得越全，这份计划就越像你自己的。</p>
+
+    <div class="fld">
+      <label>性别</label>
+      <div class="row" id="sexRow">
+        <div class="chip" data-v="f">女</div>
+        <div class="chip" data-v="m">男</div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="fld"><label>年龄（岁）</label><input type="number" id="age" min="14" max="80" inputmode="numeric" placeholder="32"></div>
+      <div class="fld"><label>身高（cm）</label><input type="number" id="height" min="140" max="210" inputmode="numeric" placeholder="165"></div>
+      <div class="fld"><label>体重（kg）</label><input type="number" id="weight" min="35" max="200" step="0.1" inputmode="decimal" placeholder="68"></div>
+      <div class="fld"><label>想减到（kg，可留空）</label><input type="number" id="target" min="30" max="200" step="0.1" inputmode="decimal" placeholder="60"></div>
+    </div>
+    <div class="fld">
+      <label>腰围（cm，选填）</label>
+      <input type="number" id="waist" min="45" max="180" step="0.1" inputmode="decimal" placeholder="88">
+      <p class="note" style="margin:6px 0 0">填了能更好地了解你的脂肪分布；不填也能出计划，只是体型那一段会略过。</p>
+    </div>
+    <div class="fld"><label>平时活动量</label>
+      <div class="row" id="actRow">
+        <div class="chip" data-v="sed">久坐为主</div>
+        <div class="chip" data-v="light">轻体力（走动多）</div>
+        <div class="chip" data-v="mid">中体力（常搬抬）</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>每天大概睡几个小时？</label>
+      <div class="row" id="sleepRow">
+        <div class="chip" data-v="A">7 小时以上</div>
+        <div class="chip" data-v="B">6–7 小时</div>
+        <div class="chip" data-v="C">5–6 小时</div>
+        <div class="chip" data-v="D">不到 5 小时</div>
+      </div>
+    </div>
+    <div class="fld"><label>一天里坐着的时间大概多久？</label>
+      <div class="row" id="sitRow">
+        <div class="chip" data-v="A">不到 4 小时</div>
+        <div class="chip" data-v="B">4–8 小时</div>
+        <div class="chip" data-v="C">8 小时以上</div>
+        <div class="chip" data-v="D">说不准</div>
+      </div>
+    </div>
+    <div class="fld"><label>晚上一般几点以后就不再吃东西？</label>
+      <div class="row" id="lateRow">
+        <div class="chip" data-v="A">8 点前就结束</div>
+        <div class="chip" data-v="B">8–10 点</div>
+        <div class="chip" data-v="C">10 点以后</div>
+        <div class="chip" data-v="D">看当天情况，没准</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>每天大概喝多少水？</label>
+      <div class="row" id="waterRow">
+        <div class="chip" data-v="A">不到 3 杯</div>
+        <div class="chip" data-v="B">3–6 杯</div>
+        <div class="chip" data-v="C">6 杯以上</div>
+        <div class="chip" data-v="D">主要靠饮料、奶茶</div>
+      </div>
+    </div>
+    <div class="fld"><label>早上起来，脸或腿容易肿吗？</label>
+      <div class="row" id="swellRow">
+        <div class="chip" data-v="A">经常</div>
+        <div class="chip" data-v="B">偶尔</div>
+        <div class="chip" data-v="C">基本不会</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>你的早餐通常是哪种？</label>
+      <div class="row" id="q8Row">
+        <div class="chip" data-v="A">基本不吃</div>
+        <div class="chip" data-v="B">随便对付一口</div>
+        <div class="chip" data-v="C">有主食、没蛋白</div>
+        <div class="chip" data-v="D">有蛋奶也有主食</div>
+      </div>
+    </div>
+    <div class="fld"><label>去外面吃饭的频率</label>
+      <div class="row" id="outRow">
+        <div class="chip" data-v="low">一周 0–2 次</div>
+        <div class="chip" data-v="mid">一周 3–5 次</div>
+        <div class="chip" data-v="high">几乎天天</div>
+      </div>
+    </div>
+    <div class="fld"><label>在外面吃，最常吃的是哪一类？</label>
+      <div class="row" id="dishRow">
+        <div class="chip" data-v="A">快餐、盖饭、面</div>
+        <div class="chip" data-v="B">炒菜、家常菜</div>
+        <div class="chip" data-v="C">火锅、烧烤、油炸</div>
+        <div class="chip" data-v="D">轻食、沙拉、粥</div>
+      </div>
+    </div>
+    <div class="fld"><label>一天里最容易饿的是什么时候？</label>
+      <div class="row" id="q7Row">
+        <div class="chip" data-v="A">上午十点左右</div>
+        <div class="chip" data-v="B">下午三四点</div>
+        <div class="chip" data-v="C">晚饭前那一阵</div>
+        <div class="chip" data-v="D">夜里</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>最近三个月体重在怎么走？</label>
+      <div class="row" id="q9Row">
+        <div class="chip" data-v="A">一直在涨</div>
+        <div class="chip" data-v="B">反复涨落</div>
+        <div class="chip" data-v="C">基本没变</div>
+        <div class="chip" data-v="D">在慢慢降</div>
+      </div>
+    </div>
+    <div class="fld"><label>这次你想要多长的计划？（期限由你定，减不完就分批）</label>
+      <div class="row" id="cycRow">
+        <div class="chip" data-v="4">先给我 1 个月</div>
+        <div class="chip" data-v="8">2 个月</div>
+        <div class="chip" data-v="12">3 个月</div>
+        <div class="chip" data-v="0">不定，按我的目标算</div>
+      </div>
+    </div>
+    <div class="fld"><label>以前认真减过几次？</label>
+      <div class="row" id="q10Row">
+        <div class="chip" data-v="A">没认真减过</div>
+        <div class="chip" data-v="B">一两次</div>
+        <div class="chip" data-v="C">三四次</div>
+        <div class="chip" data-v="D">五次以上</div>
+      </div>
+    </div>
+    <div class="fld"><label>你人生最轻的时候，大概比现在轻多少？</label>
+      <div class="row" id="liteRow">
+        <div class="chip" data-v="A">轻 5 kg 以内</div>
+        <div class="chip" data-v="B">轻 5–10 kg</div>
+        <div class="chip" data-v="C">轻 10 kg 以上</div>
+        <div class="chip" data-v="D">差不多，没怎么轻过</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>你想减到的那个数字，是怎么来的？</label>
+      <div class="row" id="srcRow">
+        <div class="chip" data-v="A">自己估的</div>
+        <div class="chip" data-v="B">以前最轻就是这个数</div>
+        <div class="chip" data-v="C">体检或医生说的</div>
+        <div class="chip" data-v="D">网上、朋友那听来的</div>
+      </div>
+    </div>
+    <div class="fld"><label>你愿意每天算热量、称食物吗？</label>
+      <div class="row" id="calcRow">
+        <div class="chip" data-v="A">愿意，我能坚持</div>
+        <div class="chip" data-v="B">偶尔算算还行</div>
+        <div class="chip" data-v="C">不愿意，太麻烦</div>
+      </div>
+    </div>
+
+    <div class="fld"><label>身体情况（可多选，没有就跳过）</label>
+      <div class="row" id="medRow">
+        <div class="chip" data-v="bp" data-multi="1">血压偏高</div>
+        <div class="chip" data-v="lipid" data-multi="1">血脂高或脂肪肝</div>
+        <div class="chip" data-v="dm" data-multi="1">血糖高或糖尿病</div>
+        <div class="chip" data-v="ua" data-multi="1">尿酸高或痛风</div>
+        <div class="chip" data-v="thy" data-multi="1">甲状腺问题（含多囊）</div>
+        <div class="chip" data-v="knee" data-multi="1">膝盖或腰不太好</div>
+        <div class="chip" data-v="drug" data-multi="1">长期在吃药</div>
+      </div>
+    </div>
+    <div class="fld"><label>有没有下面这些情况（可多选）</label>
+      <div class="row" id="spRow">
+        <div class="chip" data-v="preg" data-multi="1">孕期或哺乳期</div>
+        <div class="chip" data-v="old" data-multi="1">60 岁以上</div>
+      </div>
+    </div>
+    <div class="fld"><label>吃饭时的状态（可多选，有就选）</label>
+      <div class="row" id="rfRow">
+        <div class="chip" data-v="binge" data-multi="1">一吃就停不下来</div>
+        <div class="chip" data-v="single" data-multi="1">只吃某几样东西</div>
+        <div class="chip" data-v="weigh" data-multi="1">一天称三次体重</div>
+      </div>
+    </div>
+    <div class="fld"><label>吃完一顿饭后，你会觉得愧疚吗？</label>
+      <div class="row" id="guiltRow">
+        <div class="chip" data-v="A">不会</div>
+        <div class="chip" data-v="B">偶尔会</div>
+        <div class="chip" data-v="C">经常会</div>
+      </div>
+    </div>
+    <div class="fld"><label>压力大、心烦的时候，你会不会想找点东西吃？</label>
+      <div class="row" id="stressRow">
+        <div class="chip" data-v="A">不会</div>
+        <div class="chip" data-v="B">偶尔</div>
+        <div class="chip" data-v="C">会，而且吃完更烦</div>
+      </div>
+    </div>
+
+    <p class="err" id="e2">填写不完整：性别、年龄／身高／体重、活动量、去外面吃饭的频率——这几项必须填；想减到和腰围可以不填。</p>
+    <button class="btn" id="b2">生成我的计划表</button>
+  </div>
+
+  <!-- 结果 -->
+  <div id="out"></div>
+  <div class="card hide" id="tools">
+    <button class="btn" id="bPrint">保存成 PDF / 打印</button>
+    <button class="btn ghost" id="bReset">重新填一次</button>
+    <p class="note">手机上点「保存成 PDF」，会生成 A4 文件；每一周是一页，可以直接发给客户。</p>
+  </div>
+</div>
+
+<script>
+/* ================== 题库 ================== */
+var QS = [
+  {k:'q1',t:'朋友下午请你喝最新品的奶茶，你一般会——',o:[
+    ['A','点，全糖正常杯，几口就喝完了'],['B','点，但要三分糖、小杯，或者只喝一半'],
+    ['C','说不用，我在控糖'],['D','说不用，回家再找点别的吃'],
+    ['E','说不用，但接下来一路都在想它']]},
+  {k:'q2',t:'说实话，你现在是什么状态？',o:[
+    ['A','已经在减了，只是卡着不动'],['B','减过好几次，都停在半路'],
+    ['C','想减，但一直没真正开始'],['D','说不上在减，就是有点在意']]},
+  {k:'q3',t:'你觉得最大的拦路虎是哪个？',o:[
+    ['A','管不住嘴，一开吃就停不下来'],['B','迈不开腿，一动就累'],
+    ['C','坚持不过一周，就松了'],['D','不知道该怎么做，怕白折腾']]},
+  {k:'q4',t:'下面哪种时候，你最容易破功？',o:[
+    ['A','心里烦、压力大的时候'],['B','聚餐、满桌人都在吃的时候'],
+    ['C','饭点一到就忍不住找东西垫垫'],['D','一个人、无聊、刷手机的时候']]},
+  {k:'q5',t:'认真减了两周，体重几乎没动，你通常会——',o:[
+    ['A','换个新方法试试'],['B','对自己更严格，再少吃一点'],
+    ['C','按原计划继续，再看两周'],['D','先放一放，过段时间再说']]},
+  {k:'q6',t:'哪种方式你最可能坚持下来？（可多选，选几个都行）',multi:true,o:[
+    ['A','只改吃，别让我运动'],['B','给我一份照着吃的食谱'],
+    ['C','愿意动起来、出汗'],['D','给我原则，别管太细']]}
+];
+
+/* ================== 餐食素材（轮换用） ================== */
+var BF = [
+  '鸡蛋 2 个（100 g）+ 小米 40 g（煮粥约 1 小碗）+ 无糖豆浆 250 ml',
+  '鸡蛋 1 个（50 g）+ 全麦面包 60 g（约 2 片）+ 牛奶 250 ml',
+  '燕麦片 40 g + 牛奶 250 ml + 鸡蛋 1 个（50 g）',
+  '杂粮馒头 80 g + 鸡蛋 2 个（100 g）+ 无糖豆浆 250 ml',
+  '玉米 150 g（约半根，带芯）+ 鸡蛋 2 个（100 g）+ 无糖酸奶 150 g',
+  '山药 150 g（蒸后约 1 小碗）+ 鸡蛋 2 个（100 g）+ 黄瓜 100 g',
+  '紫薯 150 g（约 1 个中等）+ 鸡蛋 1 个（50 g）+ 牛奶 250 ml'
+];
+var LC = ['大米 50 g（熟饭约 130 g）','杂粮米 50 g（熟饭约 130 g）','荞麦面 50 g（干重，煮熟约 1 碗）','玉米 150 g（约 1 根）','红薯 150 g（约 1 个中等）','杂粮米 50 g（熟饭约 130 g）','大米 50 g（熟饭约 130 g）'];
+var LP = ['鲈鱼 80 g（生重）','虾 100 g（带壳约 150 g）','鸡腿 120 g（带骨，去皮）','牛肉 80 g（生重）','鸡脯肉 80 g（生重）','虾仁 80 g + 豆腐 100 g','鸡蛋 2 个（100 g）+ 番茄 150 g'];
+var LV = ['青菜 200 g','西兰花 150 g','芦笋 150 g','油麦菜 200 g','菌菇 100 g + 青菜 100 g','菠菜 150 g','黄瓜 100 g + 木耳（泡发）100 g'];
+var DN = [
+  '南瓜 200 g + 豆腐 100 g + 黄瓜 100 g',
+  '玉米 150 g（约半根）+ 虾 80 g + 青菜 150 g',
+  '山药 150 g + 鸡蛋 2 个（100 g）+ 番茄 150 g',
+  '紫薯 120 g + 豆腐皮 50 g + 木耳（泡发）100 g',
+  '南瓜 200 g + 鲈鱼 60 g + 青菜 150 g',
+  '玉米 150 g（约半根）+ 鸡蛋 2 个（100 g）+ 黄瓜 100 g',
+  '山药 120 g + 豆腐 100 g + 菌菇 100 g'
+];
+var SN = ['无糖酸奶 150 g','苹果 200 g（约 1 个）','小番茄 150 g','梨 200 g（约 1 个）','牛奶 250 ml','黄瓜 150 g','无糖酸奶 150 g'];
+var BUY = [
+  '鸡蛋 10 个（约 500 g）、牛奶 1 L、无糖酸奶 400 g、小米 200 g、燕麦 200 g、杂粮米 500 g、鸡腿 500 g、鱼 300 g、虾 500 g、豆腐 600 g、绿叶菜 1 kg、南瓜/玉米/山药/紫薯各 500 g',
+  '杂粮米 500 g、荞麦面 250 g、红薯 500 g、紫薯 500 g、玉米 1 kg、鸡脯肉 400 g、鱼 300 g、虾 500 g、豆腐 600 g、西兰花/芦笋/菠菜/油麦菜各 300 g',
+  '鸡脯肉 500 g、牛肉 400 g、鱼 300 g、虾 400 g、鸡蛋 15 个、豆腐 600 g、杂粮米 500 g、荞麦面 250 g、深绿叶菜 1 kg、木耳 100 g、菌菇 300 g',
+  '维持前三周结构，另备「应急餐」：水煮蛋 2 个（100 g）、常温牛奶 250 ml、一个能生吃的水果（约 200 g）'
+];
+var DAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+
+/* ================== 阶段模板 ================== */
+var STAGE = {
+  '适应期': {
+    range:'预计 -1 ~ -2 kg（含水分为主）',
+    must:['三餐按时，不跳餐（尤其早餐）','每餐蛋白 80–120 g（生重：蛋、鱼、瘦肉、豆制品）','每天喝水 1500–1800 ml'],
+    plus:['饭后走 10 分钟','晚上 11 点前躺下','每天记一句「今天几点最饿」'],
+    reach:'饭后不那么困，夜里不再饿醒找东西吃。',
+    point:'只做「固定三餐」一件事，不改食材、不减量。',
+    avoid:['含糖饮料、奶茶','油炸与酥皮点心','代餐粉、酵素','一天称三次体重'],
+    effect:'不以掉秤为目标，只把三餐固定下来；能坚持 5 天以上就是成功。'
+  },
+  '加速期': {
+    range:'预计 -1 ~ -2 kg',
+    must:['主食一半换粗粮（糙米、燕麦、玉米、薯类）','每餐先吃蛋白和蔬菜，最后吃主食','每天走 10 分钟，一周 5 天'],
+    plus:['力量练习 2 次（深蹲、推墙俯卧撑、臀桥各 2 组 ×10）','晚餐尽量在 19 点前吃完','去外面吃饭那天照样吃，第二天正常吃回来'],
+    reach:'腰围松一格皮带，裤腰明显不勒。',
+    point:'主食换粗粮，量不减；蛋白守住 80–120 g。',
+    avoid:['粥配咸菜当一餐','只吃水果代餐','酒（含啤酒）','连续两天同一餐只吃菜'],
+    effect:'开始看到腰围变化，体重可能只掉 1 kg 左右，属正常。'
+  },
+  '换挡期': {
+    range:'预计 -0.8 ~ -1.5 kg（掉的更多是脂肪）',
+    must:['蛋白加到每餐 120–150 g（生重，运动日尤其）','每餐蔬菜 150–200 g，其中一半是深绿叶菜','力量练习 2 次，走路 15 分钟 ×5 天'],
+    plus:['睡前 2 小时不进食（水可以）','一周安排一次去外面吃饭，提前定哪天','固定周日早上量一次腰围'],
+    reach:'体感变轻，爬楼不那么喘；体重降得慢但腰围继续降。',
+    point:'蛋白加量、碳水放缓，防掉肌肉。',
+    avoid:['晚上只吃水果','连续两天不吃主食','用运动抵消吃东西','熬到凌晨 1 点后'],
+    effect:'体重下降会变慢，这是正常的；看腰围，不要只看秤。'
+  },
+  '巩固期': {
+    range:'预计 -0.5 ~ -1 kg（重点是不反弹）',
+    must:['三餐结构不变，量按饱腹感微调','力量练习 2–3 次，走路 20 分钟 ×5 天','每天睡够 7 小时'],
+    plus:['把一周的菜提前买好、洗好','去外面吃饭按「先蛋白、再蔬菜、最后主食」点','备一套「加班应急餐」（蛋 + 奶 + 水果）'],
+    reach:'吃法变成默认选项，不再需要每天想「我在减肥」。',
+    point:'不加新规则，把前面几周的做法固定下来。',
+    avoid:['突然大减量冲体重','连续三天以上去外面吃饭','用「这周先放开」当借口','把体重当唯一指标'],
+    effect:'目标是「不掉也不涨」，把前面的做法留下来。'
+  }
+};
+var STAGE_ORDER = ['适应期','加速期','换挡期','巩固期'];
+
+/* ================== 工具 ================== */
+function $(id){ return document.getElementById(id); }
+function num(id){ var v = ($(id)&&$(id).value||'').trim(); return v===''? null : Number(v); }
+function rd(x, n){ var p = Math.pow(10, n===undefined?1:n); return Math.round(x*p)/p; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ================== 交互 ================== */
+var ANS = { q:{}, sex:null, act:null, out:null, med:[], rf:[], sp:[] };
+
+(function buildQuestions(){
+  var box = $('qbox'), h = '';
+  QS.forEach(function(q, i){
+    h += '<div class="q"><p class="qt"><span class="qn">'+(i+1)+'</span><span>'+q.t+'</span></p>';
+    q.o.forEach(function(o){
+      h += '<div class="opt" data-g="'+q.k+'" data-v="'+o[0]+'"'+(q.multi?' data-multi="1"':'')+' role="'+(q.multi?'checkbox':'radio')+'" aria-checked="false" tabindex="0">'
+         + '<span class="k">'+o[0]+'</span><span class="txt">'+o[1]+'</span></div>';
+    });
+    h += '</div>';
+  });
+  box.innerHTML = h;
+  updProg();
+})();
+
+function pick(el){
+  var g = el.dataset.g, v = el.dataset.v;
+  if(el.dataset.multi === '1'){
+    el.classList.toggle('sel');
+    var arr = ANS[g] || (ANS[g] = []);
+    var idx = arr.indexOf(v);
+    if(idx < 0){ arr.push(v); } else { arr.splice(idx,1); }
+    el.setAttribute('aria-checked', el.classList.contains('sel') ? 'true' : 'false');
+    if(/^q[1-6]$/.test(g)){ ANS.q[g] = arr.slice(); updProg(); }
+    return;
+  }
+  var sibs = document.querySelectorAll('[data-g="'+g+'"]');
+  for(var i=0;i<sibs.length;i++){ sibs[i].classList.remove('sel'); sibs[i].setAttribute('aria-checked','false'); }
+  el.classList.add('sel'); el.setAttribute('aria-checked','true');
+  if(g === 'med'){ ANS.med = [v]; return; }
+  if(g === 'rf'){ ANS.rf = [v]; return; }
+  if(g === 'sp'){ ANS.sp = [v]; return; }
+  ANS[g] = v;
+  if(/^q[1-6]$/.test(g)){ ANS.q[g] = v; updProg(); }
+}
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest('.opt, .chip');
+  if(!el) return;
+  if(el.dataset.g){ pick(el); }
+  else if(el.parentNode.id === 'sexRow'){ pick(el); }
+  else if(el.parentNode.id === 'actRow'){ pick(el); }
+  else if(el.parentNode.id === 'outRow'){ pick(el); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  var el = document.activeElement;
+  if(el && el.classList && el.classList.contains('opt')){ e.preventDefault(); pick(el); }
+});
+
+/* 单选/多选组：统一补 data-g，让 pick 走同一条路径 */
+['sexRow','actRow','outRow','medRow','rfRow','spRow','q7Row','q8Row','q9Row','q10Row','cycRow',
+ 'sleepRow','sitRow','lateRow','waterRow','swellRow','dishRow','liteRow','srcRow','calcRow','guiltRow','stressRow'].forEach(function(id){
+  var row = $(id);
+  if(!row) return;
+  var g = id.replace('Row','');
+  Array.prototype.forEach.call(row.querySelectorAll('.chip'), function(c){
+    if(!c.dataset.g){ c.dataset.g = g; }
+  });
+});
+
+/* 第一部分进度条：q6 是多选，按「至少选了一项」算已答 */
+function ansOf(k){
+  var v = ANS.q[k];
+  if(v && v.push){ return v.length > 0; }
+  return !!v;
+}
+function updProg(){
+  var done = QS.filter(function(q){ return ansOf(q.k); }).length;
+  var now = $('pnow'), fill = $('pfill');
+  if(now) now.textContent = done;
+  if(fill) fill.style.width = Math.round(done / QS.length * 100) + '%';
+}
+
+$('b1').onclick = function(){
+  var miss = QS.some(function(q){ return !ansOf(q.k); });
+  $('e1').classList.toggle('on', miss);
+  if(miss) return;
+  $('s2').classList.remove('hide');
+  $('s2').scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+/* ================== 判定 ================== */
+/* 奶茶题：只出判词，不参与四型分型 */
+var TEA = {
+  A:'你是爽快型：先满足，再算账。',
+  B:'你是控制型：能刹车，但一直在踩刹车。',
+  C:'你是自律型：能挡住这一杯，但常常把自己挡得太狠。',
+  D:'你是替代型：拒绝了这一杯，又用别的东西补回来。',
+  E:'你是压抑型：嘴上说不要，心里一直在记账。'
+};
+function teaLine(v){ return TEA[v] || ''; }
+
+function archetype(a){
+  if((a.q10==='C'||a.q10==='D') || a.q9==='B') return 'yoyo';
+  if(a.q4==='A' || a.q4==='D') return 'emotion';
+  if(a.q4==='C' || a.q7==='C' || a.q7==='D') return 'rhythm';
+  if(a.q2==='C' || a.q2==='D') return 'idle';
+  return 'idle';
+}
+var ARCH = {
+  yoyo:{name:'节食反弹型', line:'你不是不会减，是每次都减得太狠，身体记住了。',
+    body:['减过多次的人，身体对"少吃"最敏感：一旦缺口过大，它会先降代谢、再催食欲。',
+          '所以这一次的关键不是更努力，而是把速度降下来，让它不再觉得"要被饿死了"。',
+          '计划会比别人多两周的铺垫，这两周可能掉得慢，但它是后面能守住的基础。'],
+    focus:'这一轮的重点是「不再回到起点」，不是「再快一点」。'},
+  emotion:{name:'情绪安抚型', line:'你吃的不是饭，是那一口气。',
+    body:['压力、委屈、无聊的时候，食物是最快能到手的安慰。这不是自控力差，是应对方式只有这一个。',
+          '计划里会给你三个「替代动作」，让手先有事做；同时把三餐的蛋白和蔬菜量提上来，情绪性进食的冲动会降。',
+          '情绪上来时吃了也正常，第二天正常吃回来就行，不用补偿。'],
+    focus:'这一轮的目标是「情绪来了，不一定用吃解决」。'},
+  rhythm:{name:'节律缺口型', line:'问题不在吃什么，在于什么时候吃、吃几顿。',
+    body:['你的饥饿感来得规律又猛烈，多半是因为餐间隔太长、蛋白不够。',
+          '把三餐时间固定下来、每餐吃到 80–120 g 蛋白，两三周内「饿到心慌」的感觉会明显减少。',
+          '不需要戒掉任何食物，先把节奏修好。'],
+    focus:'这一轮先修节奏，再谈热量。'},
+  idle:{name:'观望未启动型', line:'你缺的不是知识，是第一步的落地。',
+    body:['看过很多方法却没开始，通常是因为一上手就是"大改"，改三天就崩。',
+          '所以这份计划第一周只改一件事：三餐按时。其他都不动。',
+          '等这件事稳住了，后面的改动才留得住。'],
+    focus:'这一轮只求「开始并留住」，不求快。'}
+};
+
+/* ================== 计算 ================== */
+function analyze(inp){
+  var out = {};
+  var w = inp.weight, h = inp.height/100;
+  out.bmi = rd(w/(h*h), 1);
+  out.waistH = inp.waist ? rd(inp.waist/inp.height, 2) : null;
+  var center = inp.waist ? (inp.sex==='f' ? inp.waist>=85 : inp.waist>=90) : false;
+  out.center = center;
+  out.noWaist = !inp.waist;
+
+  // 分诊
+  var rf = inp.rf || [];
+  var sp = inp.sp || [];
+  var med = inp.med || [];
+  // 膝盖/腰不好不单独构成就医指征，只影响运动安排
+  var medReal = med.filter(function(x){ return x !== 'knee'; });
+  if(rf.length){ out.branch = 'C'; }
+  else if(sp.indexOf('preg')>=0){ out.branch = 'MED'; }
+  else if(inp.age < 18 || inp.age > 70){ out.branch = 'MED'; }
+  else if(medReal.length){ out.branch = 'MED'; }
+  else if(out.bmi >= 24 || center){ out.branch = 'B'; }
+  else { out.branch = 'A'; }
+  out.knee = med.indexOf('knee')>=0;
+
+  // 目标
+  var target = inp.target;
+  if(!target){ target = rd(w*0.95, 1); out.autoTarget = true; }
+  if(target >= w){ target = rd(w*0.95, 1); out.autoTarget = true; }
+  out.target = target;
+  out.kgNeed = rd(w - target, 1);
+  out.targetBmi = rd(target/(h*h), 1);
+
+  var floor = rd(18.5*h*h, 1);
+  out.kgNeed = rd(Math.max(0, Math.min(out.kgNeed, w - floor)), 1);
+  out.floor = floor;
+
+  // 周数：常规每周 0.75%；红旗/病史分支降到 0.5%（更慢，故意的）
+  var slow = (out.branch === 'C' || out.branch === 'MED');
+  var rate = w*(slow ? 0.005 : 0.0075);
+  out.slow = slow;
+  out.rate = rd(rate, 2);
+  out.explicit = !!inp.target;
+
+  // 用户自选周期（1／2／3 个月）：期限优先，减不完就分批；提前到就补巩固期
+  var cyc = parseInt(inp.cyc, 10) || 0;
+  out.cyc = cyc;
+  out.needWeeks = Math.max(1, Math.ceil(out.kgNeed / rate) || 1);
+  if(cyc){
+    out.weeks = cyc;
+    out.capped = out.needWeeks > cyc;                 // 期限内减不完
+    out.ahead  = out.needWeeks < cyc;                 // 提前就能到
+  }else{
+    out.weeks = Math.max(1, Math.min(9, out.needWeeks));
+    out.capped = out.kgNeed > out.rate * out.weeks;
+    out.ahead  = false;
+  }
+  out.phaseLoss = out.capped ? rd(out.rate * out.weeks, 1) : out.kgNeed;
+  out.phaseTarget = rd(w - out.phaseLoss, 1);
+  out.restKg = rd(out.kgNeed - out.phaseLoss, 1);
+
+  // 体型比例（只凭腰围与腰高比判定；腰围选填，不填就跳过）
+  if(center || (out.waistH && out.waistH >= 0.5)){ out.shape = 'apple'; }
+  else { out.shape = 'rect'; }
+
+  out.arch = archetype(inp);
+  out.tea = inp.q1 || null;      // 奶茶题判词
+  out.q5 = inp.q5 || null;       // 两周没变化时的第一反应
+  return out;
+}
+
+var SHAPE = {
+  pear:{t:'腰细、下半身饱满', ratio:'下半身占比偏高',
+    p:'按腰围和体重的关系看，你属于「腰细、下半身饱满」这一类比例。',
+    n:'再往下会变成什么样：体重再降 3–5 kg、腰围同步降 2–4 cm 时，视觉上会接近「上下匀称、腰线明显」的样子。'},
+  apple:{t:'腰腹占比偏高、四肢相对细', ratio:'腰腹占比偏高',
+    p:'按腰围和体重的关系看，你属于「腰腹占比偏高、四肢相对细」这一类比例。',
+    n:'再往下会变成什么样：腰围降到 80–82 cm 附近、腰高比降到 0.5 以下时，视觉上会接近「上下匀称、腰线开始出现」的样子。'},
+  hour:{t:'腰臀差明显', ratio:'腰臀差明显',
+    p:'按腰围和体重的关系看，你属于「腰臀差明显」这一类比例——这是相对占优势的分布。',
+    n:'再往下会变成什么样：腰围再降 2–3 cm、体重降 2–3 kg，线条会更利落，但不需要刻意追求更小的围度。'},
+  rect:{t:'上下比例匀称、腰线不明显', ratio:'上下匀称',
+    p:'按腰围和体重的关系看，你属于「上下比例匀称、腰线不明显」这一类比例。',
+    n:'再往下会变成什么样：腰围再降 3–4 cm 时，腰线会先出来；这类比例减重后的观感变化通常比体重数字更明显。'}
+};
+
+/* ================== 生成周计划 ================== */
+function buildWeeks(n){
+  var arr = [];
+  for(var i=1;i<=n;i++){
+    var stage;
+    if(n === 1){ stage = '适应期'; }
+    else if(n === 2){ stage = (i===1?'适应期':'巩固期'); }
+    else if(i === 1){ stage = '适应期'; }
+    else if(i === n){ stage = '巩固期'; }
+    else if(i <= Math.ceil(n/2)){ stage = '加速期'; }
+    else { stage = '换挡期'; }
+    arr.push({ n:i, stage:stage });
+  }
+  return arr;
+}
+
+function stapleOf(s){ return s.split(/[ 　（]/)[0]; }
+
+function menuFor(w, day, stage){
+  // 按周与天错位轮换，保证同一周七天不重样、不同周也不完全一样
+  var o = (w*2 + day) % 7;
+  var b = BF[(day + (w-1)) % 7];
+  var ls = LC[o];
+  // 晚餐主食尽量别和午餐撞（比如一天两顿玉米）
+  var di = (o + 2*w) % 7;
+  for (var k = 0; k < 7; k++){
+    if (stapleOf(DN[(di + k) % 7]) !== stapleOf(ls)){ di = (di + k) % 7; break; }
+  }
+  var l = ls + ' + ' + LP[(o + w) % 7] + ' + ' + LV[(o + day) % 7];
+  var d = DN[di];
+  var s = SN[(day + w) % 7];
+  return {b:b, l:l, d:d, s:s};
+}
+
+/* ================== 渲染 ================== */
+function render(inp, A){
+  var S = SHAPE[A.shape], AR = ARCH[A.arch];
+  var html = '';
+  var keepOnly = (A.branch === 'A' && (!A.explicit || A.targetBmi < 18.5));
+  var weeks = buildWeeks(keepOnly ? 2 : A.weeks);
+  var total = weeks.length + 2;
+
+  /* ---- 概览页 ---- */
+  html += '<section class="sheet">'
+    + '<div class="sh-head"><div class="sh-kicker">BODY PLAN</div>'
+    + '<div class="sh-title">'+(keepOnly?'你的专属身体管理计划':'你的专属减重计划')+'</div>'
+    + '<div class="sh-sub">共 '+weeks.length+' 周 · 每周一页 · 由「'+AR.name+'」方案生成</div></div>'
+    + '<p class="note" style="margin:0 0 10px">本方案依据：中国居民膳食指南（2022）· 成人肥胖食养指南（2024）· 肥胖症诊疗指南（2024）·《减肥不是挨饿，而是与食物合作》的行为方法（出处见最后一页）。</p>';
+
+  var warnHtml = '';
+  if(A.branch === 'C' || A.branch === 'MED'){
+    var isC = (A.branch === 'C');
+    warnHtml = '<div class="warn">'
+      + (isC
+          ? '<p class="p"><b>你勾的几项里，有需要先由医生或专业人士看一眼的部分。</b>这类情况继续按热量或食谱硬减，风险往往大于收益——所以这张表是「先稳住节奏」的版本，速度已经调慢。</p>'
+            + '<p class="p">建议：<b>①</b> 找时间去正规医院的营养科或内分泌科，把体重、月经（如有）、进食行为一起评估；<b>②</b> 在评估之前，表里这三件事照做：三餐按时、不跳餐、不称体重。</p>'
+          : '<p class="p"><b>你勾的病史、年龄或孕期哺乳情况，说明体重背后的原因可能不只是「吃多了」。</b>在有诊断的慢性病、用药期间、孕期哺乳期或年龄偏大偏小的情况下，标准食谱不一定适合你——所以这张表是保守版本，速度已经调慢。</p>'
+            + '<p class="p">建议：<b>①</b> 带上最近的体检或化验结果，找营养科或相应专科；<b>②</b> 让医生确认「能不能减、能减多快、用药要不要调整」；<b>③</b> 表里这三件事照做：三餐按时、每餐蛋白 80–120 g、不跳餐。</p>')
+      + '<p class="p"><small>这张表是营养与生活方式建议，不构成医疗诊断，也不能替代医生的意见。速度按每周 0.5% 体重排，比常规更慢，是故意的。</small></p>'
+      + '</div>';
+  }
+
+  // 基本信息 + 判读
+  html += warnHtml;
+  html += '<table class="kv">'
+    + '<tr><th>年龄 / 身高 / 体重</th><td>'+inp.age+' 岁 / '+inp.height+' cm / '+inp.weight+' kg</td></tr>'
+    + '<tr><th>BMI</th><td>'+A.bmi+(A.bmi>=24?'（超重区间）':(A.bmi<18.5?'（偏低）':'（正常区间）'))+'</td></tr>'
+    + (A.noWaist
+        ? '<tr><th>腰围 / 腰高比</th><td>未填（这一段按体重与 BMI 判断；补上腰围会看得更细）</td></tr>'
+        : '<tr><th>腰围 / 腰高比</th><td>'+inp.waist+' cm / '+A.waistH+'（'+(A.waistH>=0.5?'偏高':'正常')+'）</td></tr>')
+    + '<tr><th>目标 / 需要减</th><td>'+A.target+' kg（BMI '+A.targetBmi+'）／约 '+A.kgNeed+' kg'+(A.autoTarget?'（未填目标，按 5% 估算）':'')+'</td></tr>'
+    + '<tr><th>计划周期</th><td><b class="badge">'+weeks.length+' 周</b>　'
+    + (A.cyc ? '你选的期限' : '按每周约 '+A.rate+' kg 的安全速度排')+'，每周约 '+A.rate+' kg'
+    + (A.capped && !keepOnly
+        ? '；<b>这个期限内排到 '+A.phaseTarget+' kg</b>，剩余约 '+A.restKg+' kg 放进第二期'
+        : '')
+    + (A.ahead && !keepOnly && A.kgNeed > 0
+        ? '；按目标其实 '+A.needWeeks+' 周就够了，后面几周用来把吃法固定下来'
+        : '')
+    + '</td></tr>'
+    + '</table>';
+
+  html += '<div class="sec">1. 你的类型</div>'
+    + '<p class="p"><b>'+AR.name+'</b>——'+AR.line+'</p>';
+  AR.body.forEach(function(x){ html += '<p class="p">'+x+'</p>'; });
+  html += '<p class="p"><small>这一轮的判断：'+AR.focus+'</small></p>';
+
+  html += '<div class="sec">2. 你的身体比例</div>'
+    + '<p class="p">'+S.p+'</p>'
+    + '<p class="p">'+S.n+'</p>'
+    + '<p class="p"><small>按经验值，体重每下降 1 kg，腰围大约下降 0.7–1.0 cm；以上是视觉预估，不是承诺，变的是围度不是骨架。</small></p>';
+
+  if(A.tea && teaLine(A.tea)){
+    html += '<p class="p"><small>说说那道奶茶题：'+teaLine(A.tea)+' 这一轮不需要你「戒掉奶茶」，只需要把它放进一天里提前定好的那个位置。</small></p>';
+  }
+  if(A.q5 === 'B'){
+    html += '<p class="p"><small>你选的「对自己更严格、再少吃一点」是这类计划最常见的失败方式：两周没动静就加大缺口，代谢先降，反弹在后。这一轮别这么干，先按表吃满两周。</small></p>';
+  }
+
+  var USE = [];
+  if(inp.sleep==='C' || inp.sleep==='D') USE.push('睡眠：你每天睡不到 7 小时，夜里更难扛饿。这一轮不加运动量，先把「提前 30 分钟躺下」当成一项任务。');
+  if(inp.late==='C' || inp.late==='D') USE.push('晚饭时间：10 点后还在吃，多半是晚饭蛋白不够。把晚饭的肉、蛋、豆制品加到 100–120 g，夜里那顿会自己变小。');
+  if(inp.water==='A' || inp.water==='D') USE.push('喝水：先做到三餐前各一杯，不用一次灌很多，别等渴了才喝。');
+  if(inp.guilt==='C') USE.push('愧疚感：这份表里没有禁食清单，也没有「今天超了明天补」的规则——愧疚本身比那块蛋糕更消耗你。');
+  if(inp.stress==='C') USE.push('压力进食：先给一个替代动作——喝一杯水、出门走 5 分钟；回来还想吃，那就吃，但要坐下来吃。');
+  if(inp.src==='B') USE.push('目标来源：那个数字是你节食期的体重，先按 5% 这一步走，别一步跨到那儿。');
+  if(inp.lite==='C') USE.push('历史最低：你曾经比现在轻 10 kg 以上，说明底子在。这一轮要解决的不是意志力，是策略。');
+  if(inp.calc==='C') USE.push('不算热量：整份表都用克数和毫升计量，主食、蛋白、蔬菜各有区间，你不需要记热量数字。');
+  if(inp.dish==='C') USE.push('在外面吃饭：火锅烧烤照样吃，顺序改成先肉和菜、主食一份、蘸料少放油，第二天正常吃回来。');
+  if(A.knee) USE.push('膝盖或腰不太好：走路换成平地快走或游泳，力量练习做靠墙静蹲、臀桥，不做跳跃和深蹲负重。');
+  if(A.noWaist) USE.push('腰围没填：体型那一段按体重和 BMI 判断；第二周量一次补上，那一段会准得多。');
+  var q6 = inp.q6 || [];
+  if(q6.indexOf('A')>=0 && q6.indexOf('C')<0) USE.push('运动：你选了「只改吃」，所以第 1 周完全不安排运动，第 2 周起才加每天 10 分钟走路。');
+  if(q6.indexOf('B')>=0) USE.push('食谱：后面每一周都给了 7 天早中晚加餐表，你按表吃就行，不用自己算搭配。');
+  if(q6.indexOf('C')>=0) USE.push('运动：你愿意出汗，第 2 周起加力量练习（深蹲、推墙俯卧撑、臀桥），每次 10 分钟。');
+  if(q6.indexOf('D')>=0) USE.push('原则：表格只是参考，菜可以按同类互换，只要守住「蛋白 80–120 g + 蔬菜 150–200 g + 主食 50–80 g」。');
+  if(USE.length){
+    html += '<div class="sec">3. 你填的这几项，用在哪</div>';
+    USE.forEach(function(x){ html += '<p class="p">· '+x+'</p>'; });
+  }
+
+  html += '<div class="sec">4. 你会怎么走完这 '+weeks.length+' 周</div>'
+    + '<p class="p">第 1 周：把三餐固定下来，只改这一件事。'
+    + (weeks.length>1 ? '第 2 周起：主食换粗粮、蛋白吃够。' : '')
+    + (weeks.length>2 ? '中段：蛋白加量、加入力量练习，防掉肌肉。' : '')
+    + '最后：把吃法固定成默认选项，不再靠意志力。</p>'
+    + '<p class="p">每周都会给你：<b>每天必须做的 3 件事</b>、<b>可以加做的 3 件事</b>、<b>这一周能达到什么</b>、<b>7 天早中晚加餐表</b>、<b>采购清单</b>。</p>';
+
+  html += '<div class="sec">5. 三条铁律</div>'
+    + '<p class="p">① 体重每周只称一次（同一时间、空腹、排空后），其余时间不称。</p>'
+    + '<p class="p">② 一周做到 5 天就算成功。真正让人反弹的不是某一顿吃多，是「既然破了就放开」。</p>'
+    + '<p class="p">③ 每周留一次去外面吃饭，提前定好哪天。不是奖励，是让「被剥夺感」不攒利息。</p>';
+
+  html += foot(1, total) + '</section>';
+
+  /* ---- 每周一页 ---- */
+  weeks.forEach(function(wk, idx){
+    var st = STAGE[wk.stage];
+    var page = idx + 2;
+    var rangeTxt = keepOnly
+      ? '本周不设掉秤目标（这周看的是围度和体力）'
+      : (A.branch === 'A' ? '预计 -0.5 ~ -1 kg（不必更快，重点看围度）' : st.range);
+    html += '<section class="sheet">'
+      + '<div class="sh-head"><div class="sh-kicker">WEEK '+wk.n+' / '+weeks.length+'</div>'
+      + '<div class="sh-title">第 '+wk.n+' 周 · '+wk.stage+'</div>'
+      + '<div class="sh-sub">本周参考变化：'+rangeTxt+'（含水分与个体差异，不是承诺）</div></div>';
+
+    html += '<table class="kv">'
+      + '<tr><th>阶段</th><td>'+wk.stage+'（第 '+wk.n+' 周 / 共 '+weeks.length+' 周）</td></tr>'
+      + '<tr><th>每天必须做</th><td><ol class="mini">'+st.must.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></td></tr>'
+      + '<tr><th>可以加做</th><td><ol class="mini">'+st.plus.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></td></tr>'
+      + '<tr><th>这周能达到</th><td>'+st.reach+'</td></tr>'
+      + '<tr><th>饮食要点</th><td>'+st.point+'</td></tr>'
+      + '<tr><th>这周先别碰</th><td class="no">'+st.avoid.join('、')+'</td></tr>'
+      + '</table>';
+
+    html += '<div class="sec">本周七天怎么吃</div>'
+      + '<p class="note">单位：g／ml，主食与肉都是<b>生重</b>（可食部）；括号里是熟后大概的样子。生重就是下锅前拿厨房秤称的那个数。</p>'
+      + '<table class="plan"><thead><tr><th style="width:9%">天</th><th style="width:26%">早餐</th>'
+      + '<th style="width:28%">午餐</th><th style="width:26%">晚餐</th><th style="width:11%">加餐</th></tr></thead><tbody>';
+    for(var d=0; d<7; d++){
+      var m = menuFor(wk.n, d, wk.stage);
+      html += '<tr><td class="d">'+DAYS[d]+'</td><td>'+m.b+'</td><td>'+m.l+'</td><td>'+m.d+'</td><td>'+m.s+'</td></tr>';
+    }
+    html += '</tbody></table>';
+
+    html += '<p class="note"><b>采购清单：</b>'+BUY[(wk.n-1) % BUY.length]+'</p>'
+      + '<div class="effect"><b>本周提醒：</b>'+st.effect+'</div>'
+      + foot(page, total) + '</section>';
+  });
+
+  /* ---- 结尾页 ---- */
+  var last = weeks.length + 2;
+  html += '<section class="sheet">'
+    + '<div class="sh-head"><div class="sh-kicker">LAST</div>'
+    + '<div class="sh-title">收尾：该碰、不该碰，和每天的心情</div></div>';
+
+  html += '<div class="sec">该碰 / 不该碰（可以贴冰箱上）</div>'
+    + '<table class="kv"><tr><th style="color:#2f6b3a">该碰</th><td>'
+    + '每餐蛋白 80–120 g（生重）；每餐蔬菜 150–200 g + 主食 50–80 g（生重）；水 1500–2000 ml；睡够 7 小时；每天走 10–15 分钟</td></tr>'
+    + '<tr><th style="color:#9c4a3f">不该碰</th><td>含糖饮料与奶茶；酒；油炸和酥皮点心；代餐粉、酵素这类「替代品」；一天称三次体重；熬到凌晨 1 点后</td></tr></table>';
+
+  html += '<div class="sec">真心话避坑指南</div>'
+    + '<p class="p">① 生理期别照表来。胃口和体重都会波动，按正常三餐吃、不减量、不称体重。这几天涨的不是脂肪。</p>'
+    + '<p class="p">② 破戒了别破罐破摔。第二天正常吃就行，一次多吃不会让你长胖，一直放弃才会。</p>'
+    + '<p class="p">③ 别熬夜。熬夜第二天会明显更想吃高热量，尽量 11 点前睡。</p>'
+    + '<p class="p">④ 体重不用天天称。固定每周一次空腹称，天天看数字很容易心态崩。</p>'
+    + '<p class="p">⑤ 别饿一顿找补。少吃一顿不会更快，只会让下一顿更容易失控。</p>';
+
+  html += '<div class="sec">每天保持什么心情</div>'
+    + '<p class="p">· 今天做到 5 件事里的 3 件，就算达标。</p>'
+    + '<p class="p">· 掉秤慢不等于没效果，腰围和体力比秤更诚实。</p>'
+    + '<p class="p">· 这不是一场考试，是在换一套更省力的活法。</p>';
+
+  html += '<div class="sec">什么时候不能按这个表来</div>'
+    + '<table class="kv">'
+    + '<tr><th>生理期</th><td>按正常三餐吃，不减量、不称体重。</td></tr>'
+    + '<tr><th>发烧 / 术后 / 急性肠胃炎</th><td>先恢复体力，能吃下什么吃什么，本表暂停。</td></tr>'
+    + '<tr><th>连续加班或长差</th><td>只保留「三餐不跳」，其余全部暂停。</td></tr>'
+    + '<tr><th>情绪明显低落时</th><td>先处理情绪。此时用食物安慰自己是常见反应，不要在第二天用节食惩罚。</td></tr>'
+    + '<tr><th>出现以下情况，先去医院</th><td>持续暴食或催吐、月经连续 3 个月紊乱或停经、一个月内非计划体重下降超过 5%、持续心慌乏力、明显脱发。</td></tr>'
+    + '</table>';
+
+  html += '<div class="sec">这份方案是怎么来的</div>'
+    + '<p class="p">这张表不是凭经验拍的，它把三份权威文件和一个心理方法拼在一起：</p>'
+    + '<table class="kv">'
+    + '<tr><th>数字怎么算</th><td><b>中国居民膳食指南（2022）</b>——食物份量、克数与生重口径、一日三餐结构、食物互换表</td></tr>'
+    + '<tr><th>能量与速度</th><td><b>成人肥胖食养指南（2024）</b>（国卫办食品函〔2024〕53 号）——能量下限（女 1200／男 1500 kcal）、一周能掉多少的安全上限、行为改变建议</td></tr>'
+    + '<tr><th>什么情况先就医</th><td><b>肥胖症诊疗指南（2024）</b>——BMI 分级、中心型肥胖的腰围阈值、需要转诊的红旗信号</td></tr>'
+    + '<tr><th>情绪与饥饿感</th><td><b>《减肥不是挨饿，而是与食物合作》</b>（Evelyn Tribole、Elyse Resch）——饥饿与饱足信号、情绪化饮食、别用食物应付情绪、把愧疚感从吃饭里拿掉</td></tr>'
+    + '</table>'
+    + '<p class="p"><small>这三份文件管「吃什么、吃多少、什么时候该看医生」；那本书管「你为什么吃、吃完为什么难受」。这张表把两件事放在一起用，所以它既有份量，也不靠「管住嘴」撑着。</small></p>';
+
+  html += '<p class="note" style="margin-top:10px">本方案为营养与生活方式建议，不构成医疗诊断；如已确诊慢性病或正在服药，请先经医生评估。体重与围度均为区间估算，不作为效果承诺。</p>';
+  html += foot(last, total) + '</section>';
+  return html;
+}
+
+function foot(page, total){
+  return '<div class="foot"><span>第 '+page+' / '+total+' 页</span><span>编制：营养师（签名 / 编号待填）</span></div>';
+}
+
+/* ================== 提交 ================== */
+$('b2').onclick = function(){
+  var inp = {
+    sex:ANS.sex, age:num('age'), height:num('height'), weight:num('weight'),
+    waist:num('waist'), target:num('target'),
+    act:ANS.act, out:ANS.out, med:ANS.med||[], rf:ANS.rf||[], sp:ANS.sp||[],
+    sleep:ANS.sleep, sit:ANS.sit, late:ANS.late, water:ANS.water, swell:ANS.swell,
+    dish:ANS.dish, lite:ANS.lite, src:ANS.src, calc:ANS.calc,
+    guilt:ANS.guilt, stress:ANS.stress,
+    q7:ANS.q7, q8:ANS.q8, q9:ANS.q9, q10:ANS.q10, cyc:ANS.cyc, q6:ANS.q.q6 || []
+  };
+  // 腰围选填；其余为必填
+  var bad = !inp.sex || !inp.act || !inp.out || !inp.age || !inp.height || !inp.weight;
+  $('e2').classList.toggle('on', bad);
+  if(bad) return;
+  if(inp.age < 14 || inp.age > 80 || inp.height < 140 || inp.height > 210 || inp.weight < 35 || inp.weight > 200){
+    $('e2').textContent = '年龄、身高、体重的范围请再确认一下。';
+    $('e2').classList.add('on');
+    return;
+  }
+  var A = analyze(inp);
+  $('out').innerHTML = render(inp, A);
+  $('tools').classList.remove('hide');
+  $('s1').classList.add('hide');
+  $('s2').classList.add('hide');
+  $('appHead').classList.add('hide');
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+
+$('bPrint').onclick = function(){ window.print(); };
+
+$('bReset').onclick = function(){
+  ANS = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.opt.sel, .chip.sel'), function(c){
+    c.classList.remove('sel'); c.setAttribute('aria-checked','false');
+  });
+  $('out').innerHTML = '';
+  $('tools').classList.add('hide');
+  $('s1').classList.remove('hide');
+  $('s2').classList.remove('hide');
+  $('appHead').classList.remove('hide');
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+
+if(typeof module !== 'undefined' && module.exports){
+  module.exports = { analyze:analyze, buildWeeks:buildWeeks, archetype:archetype, menuFor:menuFor, SHAPE:SHAPE, ARCH:ARCH, STAGE:STAGE };
+}
+</script>
+</body>
+</html>
